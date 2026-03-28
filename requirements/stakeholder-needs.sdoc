@@ -1,0 +1,129 @@
+[DOCUMENT]
+TITLE: ACSS Stakeholder Needs
+VERSION: 1.0
+DATE: 2025-08-01
+STATUS: Baselined
+AUTHOR: Systems Engineering Lead
+
+[TEXT]
+This document captures the 12 primary stakeholder needs for the Autonomous Campus Shuttle System (ACSS). Stakeholder needs are high-level expressions of what stakeholders require from the system. They are not directly verifiable; each is decomposed into one or more system requirements in system-requirements.sdoc. All UIDs follow the format SNE-NNN and are permanent even if a need is later deferred or deleted.
+
+[REQUIREMENT]
+UID: SNE-001
+TITLE: Safe Autonomous Operation
+STATEMENT: Stakeholders need the ACSS to operate autonomously on campus roads without causing injury to pedestrians, cyclists, or other road users.
+RATIONALE: The campus environment is shared with a high density of pedestrians, cyclists, and service vehicles. Any safety incident involving an autonomous vehicle carries severe reputational, legal, and human consequences for the university.
+SOURCE: STK-01 (Students), STK-04 (Safety Office), STK-08 (Emergency Services), STK-10 (University Administration)
+VERIFICATION: N/A — stakeholder need; verified through derived system requirements.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-001, SYS-003, SYS-007, SYS-008, SYS-009, SYS-010
+
+[REQUIREMENT]
+UID: SNE-002
+TITLE: Reliable and Punctual Service
+STATEMENT: Stakeholders need the ACSS to operate on a published schedule with sufficient reliability that passengers can depend on it as their primary means of inter-campus transport.
+RATIONALE: If the service is unreliable, passengers will revert to private vehicles or walking, defeating the programme's modal-shift objective and reducing the business case.
+SOURCE: STK-01 (Students), STK-02 (Faculty/Staff), STK-10 (University Administration)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-002, SYS-004, SYS-005
+
+[REQUIREMENT]
+UID: SNE-003
+TITLE: Full Accessibility for Passengers with Disabilities
+STATEMENT: Stakeholders need the ACSS to be fully accessible to passengers who use wheelchairs, mobility aids, or who have visual or hearing impairments, meeting or exceeding applicable accessibility standards.
+RATIONALE: The university has a legal and ethical obligation to provide equitable transport access. Failure to meet accessibility standards exposes the university to legal challenge and disadvantages a significant portion of the campus community.
+SOURCE: STK-07 (Disability Services), STK-06 (Facilities Management)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-011, SYS-012
+
+[REQUIREMENT]
+UID: SNE-004
+TITLE: Real-Time Service Information
+STATEMENT: Stakeholders need to know the current location of ACSS vehicles and the expected arrival time at their stop, accessible via a digital interface without specialist knowledge.
+RATIONALE: Uncertainty about arrival times causes passengers to wait longer than necessary or to miss vehicles. Real-time information is now a baseline expectation for any public transport service.
+SOURCE: STK-01 (Students), STK-02 (Faculty/Staff), STK-12 (External Visitors)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-013, SYS-014
+
+[REQUIREMENT]
+UID: SNE-005
+TITLE: Emergency Stop Capability
+STATEMENT: Stakeholders need any passenger aboard an ACSS vehicle or any remote operator to be able to bring the vehicle to a safe stop immediately in the event of an emergency.
+RATIONALE: Despite autonomous operation, passengers and remote operators must retain the ability to override the system in an emergency. This is a prerequisite for the University Safety Office to approve revenue service.
+SOURCE: STK-04 (Safety Office), STK-08 (Emergency Services)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-006, SYS-010
+
+[REQUIREMENT]
+UID: SNE-006
+TITLE: Weather-Resilient Operation
+STATEMENT: Stakeholders need the ACSS to maintain safe and reliable operation in the range of weather conditions typical of the campus location, including moderate rain and reduced visibility.
+RATIONALE: A service that suspends operation at the first sign of rain will not attract the modal shift required for the programme to be cost-effective. Weather resilience is a fundamental serviceability requirement.
+SOURCE: STK-01 (Students), STK-03 (Campus Operations)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-009
+
+[REQUIREMENT]
+UID: SNE-007
+TITLE: Energy Efficiency and Sustainability Reporting
+STATEMENT: Stakeholders need the ACSS to minimise energy consumption per passenger-kilometre and to provide machine-readable reports of energy use to support the university's sustainability reporting obligations.
+RATIONALE: The university has committed to net-zero carbon by 2035. The ACSS is presented as a sustainable transport solution; if it consumes more energy per passenger than alternatives it undermines this claim and the programme justification.
+SOURCE: STK-09 (Environmental Office), STK-10 (University Administration)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-019, SYS-020
+
+[REQUIREMENT]
+UID: SNE-008
+TITLE: Passenger Data Privacy
+STATEMENT: Stakeholders need the ACSS to collect and retain only the minimum data necessary for safe operation and service improvement, and to protect any collected data from unauthorised access or disclosure.
+RATIONALE: GDPR and university data governance policy require that personal data is handled lawfully, minimally, and securely. Passenger trust in the system depends on confidence that their movements are not being tracked or shared.
+SOURCE: STK-05 (IT Department), STK-10 (University Administration)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-021, SYS-024
+
+[REQUIREMENT]
+UID: SNE-009
+TITLE: Remote Fleet Monitoring and Management
+STATEMENT: Stakeholders need the Campus Operations team to have continuous remote visibility of all ACSS vehicles' locations, statuses, and health indicators, and the ability to intervene remotely without being physically present at any vehicle.
+RATIONALE: With multiple autonomous vehicles operating simultaneously across a 7.4 km network, physical inspection of each vehicle is impractical. Remote monitoring is required for efficient operations and rapid fault response.
+SOURCE: STK-03 (Campus Operations), STK-11 (Maintenance Personnel)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-016, SYS-017, SYS-023
+
+[REQUIREMENT]
+UID: SNE-010
+TITLE: Seamless and Intuitive Boarding Experience
+STATEMENT: Stakeholders need the boarding process at every ACSS stop to be safe, clearly communicated, and completable by any passenger — including first-time users, passengers with heavy luggage, and passengers with disabilities — without prior instruction or assistance from staff.
+RATIONALE: A transport service that requires passengers to seek assistance to board is inaccessible and operationally inefficient. Self-explanatory stops and vehicles reduce boarding time and improve schedule adherence.
+SOURCE: STK-01 (Students), STK-07 (Disability Services), STK-12 (External Visitors)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-011, SYS-012, SYS-015
+
+[REQUIREMENT]
+UID: SNE-011
+TITLE: Route Flexibility for Campus Events
+STATEMENT: Stakeholders need the ability to modify ACSS routes, stops, and service frequencies in response to planned campus events such as graduation ceremonies, open days, and construction works, with a reconfiguration lead time of no more than 24 hours.
+RATIONALE: The campus road network is regularly altered for events and maintenance. An inflexible routing system would require service suspension rather than adaptation, increasing disruption. The 24-hour lead time reflects the minimum advance notice provided for planned events.
+SOURCE: STK-03 (Campus Operations)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-018
+
+[REQUIREMENT]
+UID: SNE-012
+TITLE: Automated Incident Reporting
+STATEMENT: Stakeholders need every safety-relevant event involving an ACSS vehicle — including emergency stops, obstacle detections, near-miss events, and system faults — to be automatically logged, timestamped, and made available to the Safety Office within 1 hour of the event.
+RATIONALE: Incident records are required for regulatory reporting, insurance purposes, and continuous safety improvement. Manual incident logging is unreliable and subject to omission; automation ensures completeness.
+SOURCE: STK-04 (Safety Office), STK-03 (Campus Operations), STK-11 (Maintenance Personnel)
+VERIFICATION: N/A — stakeholder need.
+STATUS: Active
+ALLOCATION: System-level; allocated to SYS-022

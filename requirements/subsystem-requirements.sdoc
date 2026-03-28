@@ -1,0 +1,235 @@
+[DOCUMENT]
+TITLE: ACSS Subsystem Requirements
+VERSION: 1.0
+DATE: 2025-09-01
+STATUS: Baselined
+AUTHOR: Systems Engineering Lead
+
+[TEXT]
+This document allocates system requirements to four ACSS subsystems and specifies subsystem-level requirements derived from that allocation. Each subsystem requirement is traceable to at least one system requirement (SYS-XXX) and inherits the verification method and priority of its parent unless a more stringent local specification is stated.
+
+SUBSYSTEMS:
+  NAV — Navigation and Control Subsystem
+  SAF — Safety and Emergency Response Subsystem
+  PIF — Passenger Interface Subsystem
+  FLT — Fleet Management Subsystem
+
+────────────────────────────────────────────────────────────────────────
+SUBSYSTEM: Navigation and Control (NAV)
+────────────────────────────────────────────────────────────────────────
+
+[TEXT]
+The Navigation and Control Subsystem is responsible for determining vehicle position, planning vehicle paths within the campus road network, executing motion commands, and enforcing operational constraints such as speed limits and geofence boundaries.
+
+[REQUIREMENT]
+UID: NAV-001
+TITLE: GNSS and INS Sensor Fusion
+STATEMENT: The NAV subsystem shall fuse data from at least one GNSS receiver and one inertial navigation unit (INS) using an algorithm that produces a continuous position estimate with an RMS error not exceeding 0.5 metres, including during periods of GNSS signal outage of up to 30 seconds.
+RATIONALE: GNSS-alone positioning is unreliable under tree canopy and near tall buildings, which occur on the campus route. INS fusion maintains acceptable accuracy during brief outages, preventing position jumps that could cause path deviations.
+SOURCE: SYS-002
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: NAV subsystem — positioning module
+PARENT: SYS-002
+
+[REQUIREMENT]
+UID: NAV-002
+TITLE: Dynamic Obstacle Avoidance Path Planning
+STATEMENT: The NAV subsystem shall compute a collision-free alternative path around any detected stationary or moving obstacle within 500 milliseconds of the obstacle being classified by the SAF subsystem, provided that a valid alternative path exists within the operational road boundary.
+RATIONALE: Static obstacle detection alone is insufficient in a dynamic campus environment. The 500 ms planning time budget is derived from the time-to-collision at maximum speed: at 25 km/h, the vehicle travels 3.5 m in 500 ms, leaving the remainder of the 30 m detection range as stopping margin.
+SOURCE: SYS-007, SYS-008
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: NAV subsystem — path planning module
+PARENT: SYS-007
+
+[REQUIREMENT]
+UID: NAV-003
+TITLE: Dual-Profile Speed Governor
+STATEMENT: The NAV subsystem shall enforce the maximum speed limit defined in the active route configuration file for each road segment, with a hard upper limit of 25 km/h on all segments and an absolute software-enforced cut-off that prevents the vehicle from exceeding 27 km/h under any circumstances, including sensor noise or planning algorithm errors.
+RATIONALE: The 2 km/h software cut-off above the limit provides a safety margin for controller overshoot while ensuring that any fault causing excessive speed is intercepted before reaching a dangerous level. This requirement is intentionally split from SYS-001 (which sets the operational limit) to isolate the safety enforcement mechanism.
+SOURCE: SYS-001
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: NAV subsystem — motion control module
+PARENT: SYS-001
+
+[REQUIREMENT]
+UID: NAV-004
+TITLE: Lane-Keeping within Mapped Corridor
+STATEMENT: The NAV subsystem shall maintain the vehicle's centreline within 0.4 metres of the planned path centreline on any straight road segment and within 0.6 metres on any curved segment with a radius greater than 15 metres, under normal operating conditions.
+RATIONALE: Campus road corridors have a minimum width of 3.5 m. Maintaining the vehicle centreline within 0.4 m on straights and 0.6 m on curves ensures the vehicle does not encroach on footpaths or opposing lanes even considering wheel width.
+SOURCE: SYS-002
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: NAV subsystem — lateral control module
+PARENT: SYS-002
+
+────────────────────────────────────────────────────────────────────────
+SUBSYSTEM: Safety and Emergency Response (SAF)
+────────────────────────────────────────────────────────────────────────
+
+[TEXT]
+The Safety and Emergency Response Subsystem encompasses all hardware and software responsible for detecting hazardous conditions, initiating emergency responses, and transitioning the vehicle to the safe state. It operates with priority over all other subsystems.
+
+[REQUIREMENT]
+UID: SAF-001
+TITLE: Emergency Stop Actuator Response Time
+STATEMENT: The SAF subsystem shall apply maximum braking force within 500 milliseconds of receiving either a passenger emergency stop button signal or a remote ROC emergency stop command.
+RATIONALE: A 500 ms actuation latency at 25 km/h results in an additional 3.5 m of travel before braking begins. Combined with the SYS-003 stopping distance budget, the total vehicle travel from button press to standstill must remain within 8.5 m. The 500 ms target is the maximum latency that satisfies this constraint.
+SOURCE: SYS-006, SYS-003
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: SAF subsystem — emergency actuation module
+PARENT: SYS-006
+
+[REQUIREMENT]
+UID: SAF-002
+TITLE: LiDAR-Based Obstacle Classification
+STATEMENT: The SAF subsystem shall classify detected objects in the vehicle's path into the following categories: pedestrian, cyclist, vehicle, static obstacle, and unknown — with a classification accuracy of at least 90% under dry conditions and at least 80% under rain conditions as defined in SYS-009.
+RATIONALE: Obstacle classification enables the NAV subsystem to select an appropriate avoidance strategy (e.g., wait for a pedestrian vs. navigate around a static bollard). Misclassification rates above these thresholds risk either unnecessary stops (service disruption) or insufficient braking margin (safety risk).
+SOURCE: SYS-007
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: SAF subsystem — perception module
+PARENT: SYS-007
+
+[REQUIREMENT]
+UID: SAF-003
+TITLE: Autonomous Safe-State Transition on Fault
+STATEMENT: The SAF subsystem shall autonomously command the safe-state transition defined in SYS-010 — without any input from the remote operator or passenger — upon detection of any fault classified as Category 1 in the ACSS Fault Classification Table, within 3 seconds of fault detection.
+RATIONALE: Category 1 faults (loss of primary sensor, autonomy stack crash, uncontrolled acceleration) represent conditions in which continued autonomous operation cannot be assured. The safe state is the lowest-risk recoverable condition. Independence from operator input is essential because communication latency may exceed the safe response window.
+SOURCE: SYS-010
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: SAF subsystem — fault management module
+PARENT: SYS-010
+
+[REQUIREMENT]
+UID: SAF-004
+TITLE: Control System Watchdog Timer
+STATEMENT: The SAF subsystem shall implement a hardware watchdog timer that triggers a safe-state command if the primary autonomy stack software does not issue a keep-alive signal within every 500-millisecond interval, independently of the software state of the autonomy stack.
+RATIONALE: A software crash or deadlock in the autonomy stack may prevent a software-based fault detection mechanism from triggering the safe state. A hardware watchdog provides a defence-in-depth layer that operates independently of the software being monitored.
+SOURCE: SYS-005, SYS-010
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: SAF subsystem — hardware fault management
+PARENT: SYS-010
+
+────────────────────────────────────────────────────────────────────────
+SUBSYSTEM: Passenger Interface (PIF)
+────────────────────────────────────────────────────────────────────────
+
+[TEXT]
+The Passenger Interface Subsystem includes all hardware and software with which passengers directly interact: boarding aids, onboard announcements, stop request buttons, and passenger counting systems.
+
+[REQUIREMENT]
+UID: PIF-001
+TITLE: Kneeling Suspension Actuator
+STATEMENT: The PIF subsystem shall include an electrically actuated kneeling suspension or deployable ramp mechanism that reduces the floor-to-kerb step height to no more than 30 mm within 15 seconds of the vehicle coming to a complete stop at a designated stop, and shall retract automatically before the vehicle resumes motion.
+RATIONALE: Derived from SYS-011. The 15-second deployment time is derived from the maximum dwell time budget at a scheduled stop. The automatic retraction requirement prevents a departure with the ramp deployed, which would be a safety hazard.
+SOURCE: SYS-011
+VERIFICATION: D
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: PIF subsystem — boarding aid actuator
+PARENT: SYS-011
+
+[REQUIREMENT]
+UID: PIF-002
+TITLE: Onboard Audio Announcement System
+STATEMENT: The PIF subsystem shall include an onboard public address (PA) system capable of broadcasting pre-recorded and dynamically generated audio announcements in English at a minimum sound pressure level of 65 dB(A) measured at 1 metre from any door opening, with a frequency response of 250 Hz to 8,000 Hz.
+RATIONALE: Derived from SYS-012. The 250–8,000 Hz range covers the intelligibility range of human speech, ensuring announcements are comprehensible to passengers with partial hearing loss. The 65 dB(A) minimum is set above typical ambient noise levels at a stop (55–60 dB(A)).
+SOURCE: SYS-012
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: PIF subsystem — announcement module
+PARENT: SYS-012
+
+[REQUIREMENT]
+UID: PIF-003
+TITLE: Passenger Counting Sensor
+STATEMENT: The PIF subsystem shall include a counting sensor at each door opening that increments the onboard occupancy count when a passenger boards and decrements it when a passenger alights, with a counting error not exceeding ±1 passenger over any 10-minute window.
+RATIONALE: Derived from SYS-015. The ±1 passenger accuracy is the minimum needed to prevent the boarding-denial trigger in SYS-015 from falsely blocking boarding (under-count) or permitting overcrowding (over-count). The 10-minute window reflects the maximum headway on any ACSS route.
+SOURCE: SYS-015
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: PIF subsystem — occupancy monitoring module
+PARENT: SYS-015
+
+[REQUIREMENT]
+UID: PIF-004
+TITLE: Passenger Stop Request Button
+STATEMENT: The PIF subsystem shall provide at least one clearly labelled stop request button within reach of every seat in the passenger cabin, which when activated shall illuminate a visual indicator and transmit a stop request signal to the NAV subsystem within 1 second.
+RATIONALE: On-demand stop requests allow the vehicle to skip stops with no waiting or alighting passengers, improving schedule adherence. The 1-second signal transmission ensures the NAV subsystem can plan the stop approach in time when the vehicle is approaching a stop zone.
+SOURCE: SYS-012, SYS-004
+VERIFICATION: D
+STATUS: Active
+PRIORITY: DESIRABLE
+ALLOCATION: PIF subsystem — cabin controls module
+PARENT: SYS-012
+
+────────────────────────────────────────────────────────────────────────
+SUBSYSTEM: Fleet Management (FLT)
+────────────────────────────────────────────────────────────────────────
+
+[TEXT]
+The Fleet Management Subsystem encompasses the Remote Operations Centre software, vehicle telematics links, dispatch algorithms, route configuration management, and data reporting functions.
+
+[REQUIREMENT]
+UID: FLT-001
+TITLE: Primary and Secondary Telematics Link
+STATEMENT: The FLT subsystem shall establish and maintain a primary 4G/5G cellular telematics link and a secondary independent communication channel for each vehicle, with automatic failover to the secondary channel within 5 seconds of primary link loss detection, and shall generate an alert to the ROC operator when failover occurs.
+RATIONALE: Derived from SYS-023. The 5-second failover time ensures that safe-state command capability is restored well within the 90-second communication loss threshold in SYS-010. The operator alert ensures the communication fault is investigated and resolved before the secondary channel also fails.
+SOURCE: SYS-016, SYS-023
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: FLT subsystem — telematics module
+PARENT: SYS-023
+
+[REQUIREMENT]
+UID: FLT-002
+TITLE: Battery Management System Integration
+STATEMENT: The FLT subsystem shall receive traction battery state-of-charge (SoC) and state-of-health (SoH) data from each vehicle's battery management system (BMS) at a reporting interval not exceeding 60 seconds, and shall store a 90-day rolling history of all battery metrics for each vehicle.
+RATIONALE: Derived from SYS-019 and SYS-017. A 60-second reporting interval provides sufficient resolution for the low-SoC return trigger in SYS-019. The 90-day history supports trend analysis for SoH-based maintenance scheduling in SYS-017.
+SOURCE: SYS-019, SYS-017
+VERIFICATION: D
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: FLT subsystem — battery monitoring module
+PARENT: SYS-019
+
+[REQUIREMENT]
+UID: FLT-003
+TITLE: Over-the-Air Software Update Capability
+STATEMENT: The FLT subsystem shall support the delivery and installation of software updates to vehicle autonomy stack and fleet management client components over the primary telematics link, with a verification step that confirms the integrity of the update package using a cryptographic hash before installation, and a rollback mechanism that restores the previous software version within 10 minutes if the updated version fails a post-installation self-test.
+RATIONALE: Physical access to each vehicle for software updates is operationally impractical for a multi-vehicle fleet. OTA delivery reduces maintenance time. Cryptographic verification prevents installation of corrupted or tampered packages. The rollback mechanism ensures a failed update does not leave a vehicle in an inoperable state.
+SOURCE: SYS-017
+VERIFICATION: D
+STATUS: Active
+PRIORITY: DESIRABLE
+ALLOCATION: FLT subsystem — software management module
+PARENT: SYS-017
+
+[REQUIREMENT]
+UID: FLT-004
+TITLE: GPS Tracking and Telemetry Uplink
+STATEMENT: The FLT subsystem shall transmit each vehicle's GPS position, speed, heading, and operational status to the ROC server at a minimum rate of once every 2 seconds during revenue service, and shall buffer up to 10 minutes of telemetry data on the vehicle in the event of a communications outage, transmitting buffered data upon link restoration.
+RATIONALE: Derived from SYS-016. A 2-second update rate provides smooth position tracking on the ROC dashboard and supports the ≤5-second dashboard latency requirement in SYS-016. The 10-minute buffer prevents data loss during brief communication outages without requiring immediate safe-state entry.
+SOURCE: SYS-016
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: FLT subsystem — telemetry module
+PARENT: SYS-016

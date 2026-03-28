@@ -1,0 +1,302 @@
+[DOCUMENT]
+TITLE: ACSS System Requirements
+VERSION: 1.0
+DATE: 2025-08-15
+STATUS: Baselined
+AUTHOR: Systems Engineering Lead
+
+[TEXT]
+This document contains 24 system requirements for the Autonomous Campus Shuttle System (ACSS). Each requirement is derived from one or more stakeholder needs (SNE-XXX) in stakeholder-needs.sdoc. Requirements are grouped thematically for readability but each carries a globally unique UID. Verification methods are assigned at this level; test cases in verification/test-cases.md reference these UIDs.
+
+PRIORITY KEY:
+  SAFETY     — Must be satisfied and verified before any revenue passenger service.
+  MANDATORY  — Must be satisfied at system acceptance.
+  DESIRABLE  — Should be satisfied if budget and schedule allow.
+
+[REQUIREMENT]
+UID: SYS-001
+TITLE: Maximum Operational Speed
+STATEMENT: The ACSS shall not exceed a maximum operational speed of 25 km/h on any campus road corridor.
+RATIONALE: Campus roads are shared with pedestrians and cyclists. The 25 km/h limit is derived from campus traffic policy and the kinetic energy threshold at which a pedestrian collision is likely to result in serious injury.
+SOURCE: SNE-001, Campus Traffic Management Policy v2.3
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Navigation and Control Subsystem (NAV)
+PARENT: SNE-001
+
+[REQUIREMENT]
+UID: SYS-002
+TITLE: Vehicle Positioning Accuracy
+STATEMENT: The ACSS shall determine its own position within the campus road network with a root-mean-square (RMS) error not exceeding 0.5 metres under normal operating conditions.
+RATIONALE: Lane-keeping and stop approach require sub-metre positional accuracy. An error exceeding 0.5 m could cause the vehicle to encroach on a footpath or miss the boarding zone at a stop.
+SOURCE: SNE-001, SNE-002
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Navigation and Control Subsystem (NAV)
+PARENT: SNE-001
+
+[REQUIREMENT]
+UID: SYS-003
+TITLE: Maximum Stopping Distance
+STATEMENT: The ACSS shall bring the vehicle to a complete stop within 5.0 metres when a stationary obstacle is first detected at a range of 10 metres while the vehicle is travelling at maximum operational speed.
+RATIONALE: A 5 m stopping distance at 25 km/h allows a 0.5 s perception-reaction time and 0.5 g average deceleration, consistent with safe operation near pedestrians. This value must be re-derived if SYS-001 is modified (see RFC-001).
+SOURCE: SNE-001, SNE-005
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Navigation and Control Subsystem (NAV), Safety Subsystem (SAF)
+PARENT: SNE-001
+
+[REQUIREMENT]
+UID: SYS-004
+TITLE: Schedule Adherence
+STATEMENT: The ACSS shall achieve a scheduled stop arrival time within ±2 minutes of the published timetable for at least 92% of all revenue service stop arrivals, measured over any rolling 30-day period.
+RATIONALE: The ±2 minute tolerance and 92% threshold are consistent with UK bus punctuality standards and represent the minimum reliability level for the service to retain passenger trust.
+SOURCE: SNE-002
+VERIFICATION: A
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT), Navigation and Control Subsystem (NAV)
+PARENT: SNE-002
+
+[REQUIREMENT]
+UID: SYS-005
+TITLE: System Availability
+STATEMENT: The ACSS shall maintain a fleet availability of at least 99.5% of scheduled operating hours, where availability is defined as at least one vehicle being in active revenue service on each route.
+RATIONALE: A 99.5% availability target equates to no more than approximately 26 minutes of unplanned fleet-wide downtime per week during operating hours. Below this threshold, the service becomes unreliable as an alternative to private transport.
+SOURCE: SNE-002, SNE-009
+VERIFICATION: A
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-002
+
+[REQUIREMENT]
+UID: SYS-006
+TITLE: Passenger-Accessible Emergency Stop
+STATEMENT: Each ACSS vehicle shall provide at least two clearly labelled emergency stop buttons accessible to seated passengers, which when activated shall bring the vehicle to a controlled stop and enter the safe state within 10 seconds.
+RATIONALE: Passengers must be able to halt the vehicle in an emergency without relying on the autonomous system or the remote operator. Two buttons ensure redundancy and coverage for passengers seated at the front and rear of the cabin.
+SOURCE: SNE-005
+VERIFICATION: D
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Safety Subsystem (SAF), Passenger Interface Subsystem (PIF)
+PARENT: SNE-005
+
+[REQUIREMENT]
+UID: SYS-007
+TITLE: Forward Obstacle Detection Range
+STATEMENT: The ACSS shall detect a pedestrian-sized obstacle (approximated as a cylinder of 0.5 m diameter and 1.7 m height) at a minimum range of 30 metres in front of the vehicle in dry conditions and 20 metres in rain at visibility ≥ 50 metres.
+RATIONALE: At 25 km/h, a 30 m detection range provides at least 4.3 seconds of reaction time before reaching the obstacle, sufficient for the vehicle to decelerate to a stop within SYS-003. The reduced 20 m rain threshold reflects sensor performance degradation while still satisfying the stopping distance budget.
+SOURCE: SNE-001
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Safety Subsystem (SAF)
+PARENT: SNE-001
+
+[REQUIREMENT]
+UID: SYS-008
+TITLE: Pedestrian Right-of-Way Response
+STATEMENT: The ACSS shall detect a pedestrian entering the vehicle's planned path at a range of at least 15 metres and shall reduce speed to zero before reaching the pedestrian's last detected position.
+RATIONALE: Pedestrians on campus frequently cross roads without looking. The vehicle must cede right-of-way to all pedestrians as a fundamental safety rule, consistent with campus traffic policy and the programme's safety-first philosophy.
+SOURCE: SNE-001
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Safety Subsystem (SAF), Navigation and Control Subsystem (NAV)
+PARENT: SNE-001
+
+[REQUIREMENT]
+UID: SYS-009
+TITLE: Weather Operating Envelope
+STATEMENT: The ACSS shall maintain all safety and navigation functions during rainfall of up to 25 mm/hour and ambient temperatures between -5°C and +40°C, and shall automatically suspend autonomous service and notify the ROC when conditions exceed these limits.
+RATIONALE: The campus location experiences rainfall regularly throughout the year. A service that cannot operate in light-to-moderate rain would be unusable for a significant proportion of operating days. The temperature range covers the full seasonal range at the campus location.
+SOURCE: SNE-006
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Navigation and Control Subsystem (NAV), Safety Subsystem (SAF)
+PARENT: SNE-006
+
+[REQUIREMENT]
+UID: SYS-010
+TITLE: Automatic Safe-State Entry
+STATEMENT: The ACSS shall automatically transition any vehicle to the safe state — defined as propulsion disabled, hazard lights active, and all passenger doors open — within 3 seconds of detecting any of the following triggers: (a) Category 1 system fault, (b) emergency stop button activation, (c) geofence boundary breach, (d) loss of communication with the ROC for more than 90 seconds.
+RATIONALE: An automatic safe state ensures the vehicle reaches a predictable, unambiguous condition without relying on operator intervention. The 3-second transition time is derived from analysis of worst-case braking distance at maximum speed.
+SOURCE: SNE-005, SNE-001
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Safety Subsystem (SAF)
+PARENT: SNE-005
+
+[REQUIREMENT]
+UID: SYS-011
+TITLE: Wheelchair-Accessible Boarding
+STATEMENT: The ACSS vehicle shall deploy a boarding ramp or active kneeling suspension that reduces the floor-to-kerb step height to no more than 30 mm at every designated stop, within 15 seconds of the vehicle coming to a complete stop.
+RATIONALE: Manual wheelchair users and passengers with limited mobility cannot board a vehicle with a step height exceeding 30 mm. The 15-second deployment time ensures total dwell time remains within the timetable budget.
+SOURCE: SNE-003, SNE-010
+VERIFICATION: D
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Passenger Interface Subsystem (PIF)
+PARENT: SNE-003
+
+[REQUIREMENT]
+UID: SYS-012
+TITLE: Audio and Visual Stop Announcements
+STATEMENT: The ACSS shall broadcast an audio announcement stating the current stop name and next stop name upon arrival at every designated stop, at a minimum sound pressure level of 65 dB(A) measured at 1 metre from each door opening, and simultaneously display the same information on a visual display visible from the boarding zone.
+RATIONALE: Passengers with visual impairments depend on audio cues to identify their stop. Passengers with hearing impairments depend on visual displays. Both channels are required to serve all passenger groups without discrimination.
+SOURCE: SNE-003, SNE-010
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Passenger Interface Subsystem (PIF)
+PARENT: SNE-003
+
+[REQUIREMENT]
+UID: SYS-013
+TITLE: Real-Time Arrival Display at Stops
+STATEMENT: Each ACSS stop shall display the expected arrival time of the next vehicle, updated at intervals not exceeding 30 seconds, with a positional accuracy such that the displayed estimated time of arrival (ETA) is within ±1 minute of actual arrival for 90% of displayed values.
+RATIONALE: Passengers make decisions about whether to wait or use an alternative based on the displayed ETA. An inaccurate display is worse than no display, as it causes passengers to miss vehicles or wait unnecessarily.
+SOURCE: SNE-004
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-004
+
+[REQUIREMENT]
+UID: SYS-014
+TITLE: Passenger Mobile Application Integration
+STATEMENT: The ACSS fleet management system shall expose a documented REST API that returns real-time vehicle positions and service status in a machine-readable format (JSON), enabling integration with the university's existing campus mobile application within 6 months of system commissioning.
+RATIONALE: Students and staff use the campus mobile application as their primary information channel. The ACSS cannot provide its own standalone app in the programme budget; API-based integration with the existing app is the cost-effective path.
+SOURCE: SNE-004
+VERIFICATION: I
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-004
+
+[REQUIREMENT]
+UID: SYS-015
+TITLE: Passenger Capacity Monitoring
+STATEMENT: The ACSS shall monitor and report the number of passengers aboard each vehicle in real time, with a counting accuracy of ±1 passenger, and shall prevent additional passenger boarding when vehicle occupancy reaches 100% of the rated seating and standing capacity.
+RATIONALE: Overcrowding is a safety and comfort issue. Real-time occupancy data allows the ROC to dispatch additional vehicles during peak demand and prevents dangerous overcrowding.
+SOURCE: SNE-010
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Passenger Interface Subsystem (PIF), Fleet Management Subsystem (FLT)
+PARENT: SNE-010
+
+[REQUIREMENT]
+UID: SYS-016
+TITLE: Remote Fleet Monitoring Dashboard
+STATEMENT: The Remote Operations Centre shall have access to a monitoring dashboard that displays the real-time position, speed, occupancy, battery state-of-charge, and operational status of every active ACSS vehicle, with data latency not exceeding 5 seconds.
+RATIONALE: The ROC cannot physically observe vehicles across the campus network. A real-time dashboard with ≤5 s latency gives operators sufficient situational awareness to detect anomalies and respond within the 90-second communication loss trigger defined in SYS-010.
+SOURCE: SNE-009
+VERIFICATION: T
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-009
+
+[REQUIREMENT]
+UID: SYS-017
+TITLE: Automated Maintenance Scheduling
+STATEMENT: The ACSS fleet management system shall automatically generate a maintenance alert and schedule a maintenance event when any vehicle's battery state-of-health falls below 80% of its initial rated capacity, or when any sensor calibration metric deviates beyond its defined tolerance band.
+RATIONALE: Unscheduled maintenance events are the primary cause of vehicle unavailability. Proactive automated scheduling reduces unplanned downtime and extends asset life.
+SOURCE: SNE-009
+VERIFICATION: D
+STATUS: Active
+PRIORITY: DESIRABLE
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-009
+
+[REQUIREMENT]
+UID: SYS-018
+TITLE: Route Reconfiguration Lead Time
+STATEMENT: The ACSS shall support modification of any vehicle route, stop sequence, or service frequency through a configuration change applied at the Remote Operations Centre, with the new configuration taking effect within 24 hours of submission without requiring vehicle hardware or software updates.
+RATIONALE: Planned campus events require route adjustments with 24-hour or less notice. Software-only reconfiguration avoids the delay and cost of physical hardware changes.
+SOURCE: SNE-011
+VERIFICATION: D
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT), Navigation and Control Subsystem (NAV)
+PARENT: SNE-011
+
+[REQUIREMENT]
+UID: SYS-019
+TITLE: Battery State-of-Charge Monitoring
+STATEMENT: The ACSS shall monitor the state-of-charge (SoC) of each vehicle's traction battery in real time and shall automatically return a vehicle to its charging station when SoC falls below 20% of rated capacity, unless doing so would result in interruption of the last scheduled service of the day.
+RATIONALE: Allowing a vehicle to discharge below 20% SoC risks a mid-route power loss, which constitutes both a service disruption and a safety event. Automated low-SoC return removes dependence on operator vigilance.
+SOURCE: SNE-007
+VERIFICATION: D
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT), Navigation and Control Subsystem (NAV)
+PARENT: SNE-007
+
+[REQUIREMENT]
+UID: SYS-020
+TITLE: Energy Consumption Reporting
+STATEMENT: The ACSS fleet management system shall produce a daily energy consumption report, in machine-readable CSV format, containing total energy consumed per vehicle (kWh), estimated energy consumed per passenger-kilometre (kWh/pkm), and cumulative CO2-equivalent avoided versus the published baseline private vehicle benchmark.
+RATIONALE: The Environmental Sustainability Office requires machine-readable data to integrate with the university's sustainability reporting platform. Manual data extraction is not scalable across the fleet.
+SOURCE: SNE-007
+VERIFICATION: I
+STATUS: Active
+PRIORITY: DESIRABLE
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-007
+
+[REQUIREMENT]
+UID: SYS-021
+TITLE: Encryption of Data in Transit
+STATEMENT: All data transmitted between any ACSS vehicle and the Remote Operations Centre, or between any ACSS subsystem and any external network interface, shall be encrypted using a protocol providing a minimum effective symmetric key strength of 256 bits.
+RATIONALE: The ACSS communicates over shared campus wireless infrastructure. Without encryption, vehicle commands and passenger data could be intercepted or manipulated by an attacker on the same network.
+SOURCE: SNE-008, University IT Security Policy v3.2
+VERIFICATION: I
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-008
+
+[REQUIREMENT]
+UID: SYS-022
+TITLE: Automated Incident Logging
+STATEMENT: The ACSS shall automatically create a timestamped incident record within 60 seconds of any of the following events: emergency stop activation, autonomous obstacle avoidance manoeuvre, safe-state transition, geofence boundary alert, communication loss event, or sensor fault detection. Each record shall contain: event type, UTC timestamp, vehicle ID, GPS coordinates at time of event, and the sensor or system state that triggered the record.
+RATIONALE: Complete, timestamped incident logs are required for the Safety Office, insurance claims, and continuous improvement. The 60-second threshold ensures records are created while context is still available and before any buffer overwrite.
+SOURCE: SNE-012
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-012
+
+[REQUIREMENT]
+UID: SYS-023
+TITLE: Communication Redundancy
+STATEMENT: Each ACSS vehicle shall maintain a primary 4G/5G cellular data link to the ROC and a secondary, independent communication channel (either a second cellular carrier or a campus-installed roadside unit mesh) such that loss of the primary link does not result in loss of safe-state command capability.
+RATIONALE: A single communication link is a single point of failure. If the primary link fails and the vehicle cannot receive a safe-stop command, it will autonomously continue operating — potentially in a degraded or unsafe condition. The 90-second communication loss trigger in SYS-010 requires the vehicle to enter the safe state if redundancy also fails.
+SOURCE: SNE-009
+VERIFICATION: T
+STATUS: Active
+PRIORITY: SAFETY
+ALLOCATION: Fleet Management Subsystem (FLT)
+PARENT: SNE-009
+
+[REQUIREMENT]
+UID: SYS-024
+TITLE: Passenger Data Anonymisation
+STATEMENT: The ACSS shall anonymise all passenger-related data — including boarding times, stop locations, and occupancy counts — at the point of collection, such that no individual passenger's journey can be reconstructed from any data record stored or transmitted by the system.
+RATIONALE: GDPR Article 5 requires that personal data is processed minimally and that data subjects cannot be identified beyond the purpose of collection. Anonymisation at the point of collection, rather than after storage, eliminates the risk of retrospective re-identification.
+SOURCE: SNE-008, GDPR Article 5
+VERIFICATION: I
+STATUS: Active
+PRIORITY: MANDATORY
+ALLOCATION: Fleet Management Subsystem (FLT), Passenger Interface Subsystem (PIF)
+PARENT: SNE-008

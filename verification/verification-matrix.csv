@@ -1,0 +1,41 @@
+UID,Title,Level,Verification_Method,Priority,Status,Test_Case_IDs,Notes
+SYS-001,Maximum Operational Speed,System Integration Test,T,SAFETY,Planned,TC-001,Verify at maximum speed on campus route segment
+SYS-002,Vehicle Positioning Accuracy,System Integration Test,T,MANDATORY,Planned,TC-002,RTK-GPS reference system required
+SYS-003,Maximum Stopping Distance,System Integration Test,T,SAFETY,Planned,TC-003,Test at 25 km/h on dry and wet surfaces
+SYS-004,Schedule Adherence,Operational Acceptance Test,A,MANDATORY,Planned,TC-004,30-day measurement campaign required
+SYS-005,System Availability,Operational Acceptance Test,A,MANDATORY,Planned,,Calculated from fleet uptime logs over 30 days
+SYS-006,Passenger-Accessible Emergency Stop,Subsystem Integration Test,D,SAFETY,Planned,TC-005,Demonstrate on all vehicles; time from press to safe state
+SYS-007,Forward Obstacle Detection Range,Subsystem Integration Test,T,SAFETY,Planned,TC-006,Dry and rain conditions; calibrated obstacle target
+SYS-008,Pedestrian Right-of-Way Response,System Integration Test,T,SAFETY,Planned,TC-007,Pedestrian simulator (mannequin on track)
+SYS-009,Weather Operating Envelope,System Integration Test,T,MANDATORY,Planned,TC-008,Rainfall simulation rig; temperature chamber for sensors
+SYS-010,Automatic Safe-State Entry,Subsystem Integration Test,T,SAFETY,Planned,TC-009 TC-010,Test all four triggers independently
+SYS-011,Wheelchair-Accessible Boarding,Subsystem Integration Test,D,MANDATORY,Planned,TC-011,Step height measured with calibrated gauge
+SYS-012,Audio and Visual Stop Announcements,Subsystem Integration Test,T,MANDATORY,Planned,TC-012,Sound pressure level meter; visual confirmation
+SYS-013,Real-Time Arrival Display at Stops,System Integration Test,T,MANDATORY,Planned,TC-013,ETA accuracy over 50 consecutive vehicle arrivals
+SYS-014,Passenger Mobile Application Integration,Component Test,I,MANDATORY,Planned,,API documentation review; JSON schema validation
+SYS-015,Passenger Capacity Monitoring,Subsystem Integration Test,T,MANDATORY,Planned,TC-014,Controlled boarding trials with known passenger counts
+SYS-016,Remote Fleet Monitoring Dashboard,System Integration Test,T,MANDATORY,Planned,TC-015,Latency measured from vehicle event to dashboard update
+SYS-017,Automated Maintenance Scheduling,Subsystem Integration Test,D,DESIRABLE,Planned,,Simulate low SoH threshold breach; confirm alert generated
+SYS-018,Route Reconfiguration Lead Time,System Integration Test,D,MANDATORY,Planned,,Apply config change; measure time to fleet adoption
+SYS-019,Battery State-of-Charge Monitoring,Subsystem Integration Test,D,MANDATORY,Planned,,Discharge vehicle to 20% SoC; confirm auto-return command
+SYS-020,Energy Consumption Reporting,Component Test,I,DESIRABLE,Planned,,Inspect CSV output for required fields and format
+SYS-021,Encryption of Data in Transit,Component Test,I,MANDATORY,Planned,,Network packet inspection; confirm TLS 1.3 or AES-256 tunnel
+SYS-022,Automated Incident Logging,System Integration Test,T,SAFETY,Planned,,Trigger each event type; confirm log record within 60 s
+SYS-023,Communication Redundancy,System Integration Test,T,SAFETY,Planned,,Simulate primary link failure; confirm failover within 5 s
+SYS-024,Passenger Data Anonymisation,Component Test,I,MANDATORY,Planned,,Inspect stored records; confirm no PII fields present
+NAV-001,GNSS and INS Sensor Fusion,Subsystem Component Test,T,MANDATORY,Planned,TC-002,GNSS blackout test with RTK reference; 30 s outage
+NAV-002,Dynamic Obstacle Avoidance Path Planning,System Integration Test,T,SAFETY,Planned,TC-007,Moving obstacle injection in controlled environment
+NAV-003,Dual-Profile Speed Governor,Subsystem Component Test,T,SAFETY,Planned,TC-001,Software-in-the-loop test; confirm 27 km/h absolute cut-off
+NAV-004,Lane-Keeping within Mapped Corridor,System Integration Test,T,MANDATORY,Planned,,RTK-GPS lateral deviation measurement over 500 m straight
+SAF-001,Emergency Stop Actuator Response Time,Subsystem Integration Test,T,SAFETY,Planned,TC-005,High-speed data logger; measure button press to brake apply
+SAF-002,LiDAR-Based Obstacle Classification,Subsystem Component Test,T,SAFETY,Planned,TC-006,Standardised obstacle set; dry and rain conditions
+SAF-003,Autonomous Safe-State Transition on Fault,Subsystem Integration Test,T,SAFETY,Planned,TC-009,Inject Category 1 faults via fault injection harness
+SAF-004,Control System Watchdog Timer,Subsystem Component Test,T,SAFETY,Planned,TC-010,Suspend keep-alive signal; confirm hardware reset
+PIF-001,Kneeling Suspension Actuator,Subsystem Integration Test,D,MANDATORY,Planned,TC-011,Step height gauge; deployment timer
+PIF-002,Onboard Audio Announcement System,Subsystem Integration Test,T,MANDATORY,Planned,TC-012,Class 1 sound level meter at 1 m from door
+PIF-003,Passenger Counting Sensor,Subsystem Integration Test,T,MANDATORY,Planned,TC-014,50 controlled boarding/alighting cycles
+PIF-004,Passenger Stop Request Button,Subsystem Integration Test,D,DESIRABLE,Planned,,Activate button; confirm indicator and NAV signal within 1 s
+FLT-001,Primary and Secondary Telematics Link,System Integration Test,T,SAFETY,Planned,,Interrupt primary link; measure failover time and ROC alert
+FLT-002,Battery Management System Integration,Subsystem Integration Test,D,MANDATORY,Planned,,Confirm BMS data received at ≤60 s; inspect 90-day store
+FLT-003,Over-the-Air Software Update Capability,Subsystem Integration Test,D,DESIRABLE,Planned,,Deploy test package; verify hash check and rollback
+FLT-004,GPS Tracking and Telemetry Uplink,System Integration Test,T,MANDATORY,Planned,TC-015,Measure update rate and latency; test buffer on link loss

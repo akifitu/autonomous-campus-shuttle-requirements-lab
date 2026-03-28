@@ -1,0 +1,99 @@
+name: Traceability and Coverage Check
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  traceability-check:
+    name: Run Traceability Report
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run traceability report
+        run: |
+          python tools/build_traceability_report.py \
+            --req-dir requirements/ \
+            --matrix verification/verification-matrix.csv \
+            --output examples/generated-traceability-report.md
+
+      - name: Check for missing-link warnings
+        run: |
+          OUTPUT=$(python tools/build_traceability_report.py \
+            --req-dir requirements/ \
+            --matrix verification/verification-matrix.csv)
+          echo "$OUTPUT"
+          # Fail the build if any MISSING or BROKEN link warnings appear
+          if echo "$OUTPUT" | grep -qE "^- (MISSING PARENT|BROKEN LINK|WRONG PARENT PREFIX):"; then
+            echo ""
+            echo "ERROR: Traceability check failed — missing or broken requirement links detected."
+            echo "Review the warnings above and fix parent links before merging."
+            exit 1
+          fi
+          echo ""
+          echo "Traceability check passed — no missing or broken links."
+
+      - name: Check SAFETY requirements in verification matrix
+        run: |
+          python - <<'PYEOF'
+          import csv, sys
+
+          matrix_path = "verification/verification-matrix.csv"
+          missing_safety = []
+
+          with open(matrix_path, newline="", encoding="utf-8") as f:
+              reader = csv.DictReader(f)
+              rows = {r["UID"].strip(): r for r in reader}
+
+          # Read system requirements to find SAFETY-priority ones
+          import re
+          from pathlib import Path
+
+          safety_uids = []
+          for sdoc in Path("requirements").glob("*.sdoc"):
+              text = sdoc.read_text(encoding="utf-8")
+              blocks = re.split(r"\[REQUIREMENT\]", text)
+              for block in blocks:
+                  uid_match = re.search(r"^UID:\s*(\S+)", block, re.MULTILINE)
+                  priority_match = re.search(r"^PRIORITY:\s*(\S+)", block, re.MULTILINE)
+                  if uid_match and priority_match:
+                      uid = uid_match.group(1).strip()
+                      priority = priority_match.group(1).strip()
+                      if priority == "SAFETY":
+                          safety_uids.append(uid)
+
+          for uid in safety_uids:
+              if uid not in rows:
+                  missing_safety.append(uid)
+
+          if missing_safety:
+              print(f"WARNING: {len(missing_safety)} SAFETY-priority requirement(s) not found in verification matrix:")
+              for uid in missing_safety:
+                  print(f"  - {uid}")
+              # This is a warning, not a hard failure in this workflow version.
+              # Uncomment the next line to enforce hard failure:
+              # sys.exit(1)
+          else:
+              print("All SAFETY-priority requirements are present in the verification matrix.")
+          PYEOF
+
+      - name: Upload report as artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: traceability-report
+          path: examples/generated-traceability-report.md
+          retention-days: 30
