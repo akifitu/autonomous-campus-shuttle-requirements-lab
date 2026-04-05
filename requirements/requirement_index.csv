@@ -1,0 +1,49 @@
+id,type,title,subsystem,priority,verification_method,traces_to,status
+SN-001,Stakeholder Need,Safe Passenger Transport,,Critical,,, Approved
+SN-002,Stakeholder Need,Reliable On-Demand Service,,High,,,Approved
+SN-003,Stakeholder Need,Accessibility Compliance,,Critical,,,Approved
+SN-004,Stakeholder Need,Environmental Sustainability,,High,,,Approved
+SN-005,Stakeholder Need,Low Operational Cost,,Medium,,,Approved
+SN-006,Stakeholder Need,Cybersecurity Protection,,Critical,,,Approved
+SN-007,Stakeholder Need,Passenger Information and Transparency,,High,,,Approved
+SN-008,Stakeholder Need,Graceful Degradation Under Sensor Failure,,Critical,,,Approved
+SN-009,Stakeholder Need,Remote Monitoring and Override Capability,,Critical,,,Approved
+SN-010,Stakeholder Need,Minimal Campus Infrastructure Disruption,,Medium,,,Approved
+SR-001,System Requirement,Collision Avoidance,"Perception,Safety_Monitor,Drive_by_Wire",Critical,Test,"SN-001,SN-008",Approved
+SR-002,System Requirement,Operational Speed Limit,"Navigation,Drive_by_Wire",Critical,Test,"SN-001,SN-010",Approved
+SR-003,System Requirement,Route Adherence,"Navigation,Drive_by_Wire",High,Test,"SN-001,SN-010",Approved
+SR-004,System Requirement,Service Availability,"Navigation,Drive_by_Wire,Safety_Monitor",High,Analysis,SN-002,Approved
+SR-005,System Requirement,ADA Compliance — Boarding and Alighting,Passenger_Management,Critical,Inspection,SN-003,Approved
+SR-006,System Requirement,Zero Direct Emissions,Drive_by_Wire,High,Inspection,SN-004,Approved
+SR-007,System Requirement,Battery Range,Drive_by_Wire,High,Test,"SN-004,SN-002",Approved
+SR-008,System Requirement,Cybersecurity — Authentication,"V2X_Communication,Safety_Monitor",Critical,Test,SN-006,Approved
+SR-009,System Requirement,Real-Time Passenger Information,"V2X_Communication,Navigation",High,Test,SN-007,Approved
+SR-010,System Requirement,Sensor Fault Graceful Degradation,"Perception,Safety_Monitor,Navigation",Critical,Test,"SN-008,SN-009",Approved
+SR-011,System Requirement,Multi-Sensor Fault Safe Stop,"Safety_Monitor,Drive_by_Wire",Critical,Test,SN-008,Approved
+SR-012,System Requirement,Remote Emergency Stop,"V2X_Communication,Safety_Monitor,Drive_by_Wire",Critical,Demonstration,"SN-009",Approved
+SR-013,System Requirement,Passenger Capacity,Passenger_Management,High,Inspection,"SN-002,SN-003",Approved
+SR-014,System Requirement,Pedestrian and Cyclist Detection,Perception,Critical,Test,SN-001,Approved
+SR-015,System Requirement,Localization Accuracy,"Navigation,Perception",High,Test,"SN-001,SN-010",Approved
+SR-016,System Requirement,V2X Communication Latency,V2X_Communication,High,Test,"SN-007,SN-009",Approved
+SR-017,System Requirement,Maintenance Serviceability,"Perception,Drive_by_Wire",Medium,Demonstration,SN-005,Approved
+SR-018,System Requirement,Passenger Emergency Intercom,"Passenger_Management,V2X_Communication",High,Demonstration,"SN-007,SN-009",Approved
+SR-019,System Requirement,Geofence Enforcement,"Navigation,Safety_Monitor",Critical,Test,"SN-001,SN-010",Approved
+SR-020,System Requirement,Data Logging and Event Recording,"Safety_Monitor,Navigation",High,Analysis,"SN-009,SN-006",Approved
+SUB-001,Subsystem Requirement,LiDAR Point Cloud Rate,Perception,Critical,Test,"SR-001,SR-014",Approved
+SUB-002,Subsystem Requirement,Camera Imaging Performance,Perception,High,Inspection,"SR-001,SR-014",Approved
+SUB-003,Subsystem Requirement,Sensor Fusion Output Latency,Perception,Critical,Test,"SR-001,SR-010",Approved
+SUB-004,Subsystem Requirement,Perception Health Monitoring,Perception,Critical,Test,"SR-010,SR-011",Approved
+SUB-005,Subsystem Requirement,HD Map Integration,Navigation,High,Inspection,"SR-003,SR-015",Approved
+SUB-006,Subsystem Requirement,Path Planning Cycle Time,Navigation,High,Test,"SR-003,SR-015",Approved
+SUB-007,Subsystem Requirement,GNSS-Denied Localization,Navigation,High,Test,SR-015,Approved
+SUB-008,Subsystem Requirement,Geofence Boundary Enforcement,Navigation,Critical,Test,SR-019,Approved
+SUB-009,Subsystem Requirement,Steering Actuator Response,Drive_by_Wire,High,Test,"SR-003,SR-002",Approved
+SUB-010,Subsystem Requirement,Emergency Braking Performance,Drive_by_Wire,Critical,Test,"SR-001,SR-012",Approved
+SUB-011,Subsystem Requirement,Speed Limiter Enforcement,Drive_by_Wire,Critical,Test,"SR-002,SR-010",Approved
+SUB-012,Subsystem Requirement,Door Interlock Safety,Passenger_Management,Critical,Test,"SR-005,SR-013",Approved
+SUB-013,Subsystem Requirement,Passenger Occupancy Sensing,Passenger_Management,High,Test,"SR-009,SR-013",Approved
+SUB-014,Subsystem Requirement,DSRC/C-V2X Dual-Mode Operation,V2X_Communication,High,Test,"SR-016,SR-009",Approved
+SUB-015,Subsystem Requirement,Remote Operations Link Security,V2X_Communication,Critical,Test,SR-008,Approved
+SUB-016,Subsystem Requirement,Safety Monitor Watchdog,Safety_Monitor,Critical,Test,"SR-011,SR-012",Approved
+SUB-017,Subsystem Requirement,Operational Mode State Machine,Safety_Monitor,Critical,Test,"SR-012,SR-020",Approved
+SUB-018,Subsystem Requirement,Event Log Integrity,Safety_Monitor,High,Test,SR-020,Approved

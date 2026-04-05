@@ -1,0 +1,390 @@
+---
+# System Requirements — Autonomous Campus Shuttle System
+# Document ID: SR-REQ-001
+# Revision: 1.0
+# Date: 2026-04-05
+
+metadata:
+  project: Autonomous Campus Shuttle System
+  document_type: System Requirements Specification
+  revision: "1.0"
+  date: "2026-04-05"
+  author: Systems Engineering Team
+  status: Approved
+  parent_document: Stakeholder Needs SN-REQ-001
+
+system_requirements:
+  - id: SR-001
+    title: Collision Avoidance
+    text: >
+      The system shall detect and avoid stationary and moving obstacles within a
+      minimum detection range of 30 meters and shall bring the vehicle to a
+      complete stop within 5 meters when an obstacle is detected within the
+      emergency braking envelope.
+    rationale: >
+      Derived from SN-001. Quantified detection range and stopping distance are
+      necessary for the perception and braking subsystems to be sized correctly
+      and verified against a measurable threshold.
+    traces_to: [SN-001, SN-008]
+    verification_method: Test
+    priority: Critical
+    allocated_to: [Perception, Safety_Monitor, Drive_by_Wire]
+    acceptance_criteria: >
+      Vehicle stops within 5 m of a static 0.5 m obstacle placed in the travel
+      lane at an approach speed of 25 km/h during three consecutive test runs.
+
+  - id: SR-002
+    title: Operational Speed Limit
+    text: >
+      The system shall not exceed a maximum speed of 25 km/h during autonomous
+      passenger-carrying operation on campus routes.
+    rationale: >
+      Derived from SN-001, SN-010. Campus pedestrian density and shared-road
+      environment require low vehicle speed to maintain adequate reaction margins
+      and comply with campus traffic regulations.
+    traces_to: [SN-001, SN-010]
+    verification_method: Test
+    priority: Critical
+    allocated_to: [Navigation, Drive_by_Wire]
+    acceptance_criteria: >
+      GPS telemetry and onboard speedometer log shall show no exceedance of
+      25 km/h over a full route traversal in 10 independent test runs.
+
+  - id: SR-003
+    title: Route Adherence
+    text: >
+      The system shall maintain its lateral position within 0.5 meters of the
+      planned route centerline on straight segments and within 1.0 meter on
+      curved segments with radius greater than 10 meters.
+    rationale: >
+      Derived from SN-001, SN-010. Route adherence ensures the vehicle stays
+      within designated lanes and does not encroach on pedestrian areas or
+      oncoming traffic.
+    traces_to: [SN-001, SN-010]
+    verification_method: Test
+    priority: High
+    allocated_to: [Navigation, Drive_by_Wire]
+    acceptance_criteria: >
+      Lateral deviation from planned path measured via RTK-GPS over a complete
+      route traversal shall not exceed 0.5 m on straights or 1.0 m on curves
+      in 95% of samples across 5 test runs.
+
+  - id: SR-004
+    title: Service Availability
+    text: >
+      The system shall achieve a fleet operational availability of not less than
+      95% during scheduled operating hours (06:00–22:00, Monday through Friday),
+      averaged over any 30-day period.
+    rationale: >
+      Derived from SN-002. A minimum availability threshold ensures the shuttle
+      service is dependable for users. Below 95% availability the service
+      becomes unreliable for daily commute planning.
+    traces_to: [SN-002]
+    verification_method: Analysis
+    priority: High
+    allocated_to: [Navigation, Drive_by_Wire, Safety_Monitor]
+    acceptance_criteria: >
+      Operational logs over a 30-day period shall demonstrate fleet-level
+      availability of >= 95% of scheduled hours, excluding scheduled maintenance
+      windows.
+
+  - id: SR-005
+    title: ADA Compliance — Boarding and Alighting
+    text: >
+      The system shall provide a powered ramp or level boarding surface with
+      a maximum slope of 1:8 (12.5%) and a minimum clear width of 0.9 meters
+      for wheelchair access at every designated stop.
+    rationale: >
+      Derived from SN-003. ADA Standards for Accessible Design Section 810.5
+      defines ramp slope and width requirements for transit vehicles.
+    traces_to: [SN-003]
+    verification_method: Inspection
+    priority: Critical
+    allocated_to: [Passenger_Management]
+    acceptance_criteria: >
+      Physical inspection of deployed ramp geometry using calibrated measuring
+      tools; slope shall not exceed 12.5% and clear width shall be >= 0.9 m.
+
+  - id: SR-006
+    title: Zero Direct Emissions
+    text: >
+      The system propulsion shall be fully electric with no onboard internal
+      combustion engine. All traction energy shall be supplied from a battery
+      electric storage system.
+    rationale: >
+      Derived from SN-004. Battery electric propulsion eliminates tailpipe
+      emissions, satisfying the university's carbon neutrality commitment.
+    traces_to: [SN-004]
+    verification_method: Inspection
+    priority: High
+    allocated_to: [Drive_by_Wire]
+    acceptance_criteria: >
+      Design documentation and physical inspection shall confirm absence of any
+      combustion engine or fuel tank. Battery capacity documentation shall be
+      provided.
+
+  - id: SR-007
+    title: Battery Range
+    text: >
+      The system shall provide a minimum operational range of 80 km on a single
+      full charge under nominal load conditions (full passenger capacity,
+      ambient temperature 20°C).
+    rationale: >
+      Derived from SN-004, SN-002. The campus route loop is approximately 3 km.
+      An 80 km range provides over 26 full round trips between charges,
+      supporting a full operating day without mid-shift charging interruptions.
+    traces_to: [SN-004, SN-002]
+    verification_method: Test
+    priority: High
+    allocated_to: [Drive_by_Wire]
+    acceptance_criteria: >
+      Vehicle shall complete 80 km of continuous route traversal from a full
+      charge state before battery state-of-charge reaches 10%, measured under
+      controlled test conditions.
+
+  - id: SR-008
+    title: Cybersecurity — Authentication
+    text: >
+      All external command interfaces to the shuttle system, including the
+      remote operations center link and V2X communication channel, shall require
+      cryptographic authentication using certificates issued by a university-
+      controlled Certificate Authority before any command is executed.
+    rationale: >
+      Derived from SN-006. Unauthenticated external commands could allow an
+      attacker to issue arbitrary motion commands to the vehicle, creating a
+      direct safety risk.
+    traces_to: [SN-006]
+    verification_method: Test
+    priority: Critical
+    allocated_to: [V2X_Communication, Safety_Monitor]
+    acceptance_criteria: >
+      Penetration test shall demonstrate that injected unauthenticated commands
+      over the remote operations link and V2X interface are rejected by the
+      system with no vehicle response.
+
+  - id: SR-009
+    title: Real-Time Passenger Information
+    text: >
+      The system shall broadcast vehicle GPS position, estimated time of arrival
+      at the next stop, and current passenger occupancy to the campus passenger
+      information system at an update interval not exceeding 5 seconds.
+    rationale: >
+      Derived from SN-007. Five-second updates provide near-real-time tracking
+      data that enables accurate ETA computation and display at stops.
+    traces_to: [SN-007]
+    verification_method: Test
+    priority: High
+    allocated_to: [V2X_Communication, Navigation]
+    acceptance_criteria: >
+      Telemetry log from a 30-minute operational session shall show position
+      update intervals <= 5 s in >= 99% of samples.
+
+  - id: SR-010
+    title: Sensor Fault Graceful Degradation
+    text: >
+      Upon detection of a single sensor unit failure (LiDAR or camera), the
+      system shall continue autonomous operation at a reduced maximum speed of
+      10 km/h using remaining functional sensors, and shall notify the remote
+      operations center within 3 seconds of fault detection.
+    rationale: >
+      Derived from SN-008. Graceful degradation prevents a single sensor failure
+      from causing an immediate uncontrolled stop that could strand passengers,
+      while speed reduction maintains safety margins with reduced sensor coverage.
+    traces_to: [SN-008, SN-009]
+    verification_method: Test
+    priority: Critical
+    allocated_to: [Perception, Safety_Monitor, Navigation]
+    acceptance_criteria: >
+      Test with simulated single LiDAR unit failure: system shall reduce speed
+      to <= 10 km/h within 2 s of fault injection and transmit fault notification
+      to remote operations center within 3 s.
+
+  - id: SR-011
+    title: Multi-Sensor Fault Safe Stop
+    text: >
+      Upon simultaneous detection of failure of two or more primary sensor units,
+      the system shall initiate a controlled safe stop, bring the vehicle to a
+      complete halt at the nearest safe location, and maintain hazard signaling
+      until manually cleared by an authorized operator.
+    rationale: >
+      Derived from SN-008. With multiple simultaneous sensor failures, the system
+      no longer has sufficient environmental awareness to maintain safe operation.
+      A controlled stop is the safest recoverable action.
+    traces_to: [SN-008]
+    verification_method: Test
+    priority: Critical
+    allocated_to: [Safety_Monitor, Drive_by_Wire]
+    acceptance_criteria: >
+      Test with simulated dual sensor failure: vehicle shall come to a complete
+      stop within 30 m, activate hazard lights, and require authenticated
+      operator command to resume motion.
+
+  - id: SR-012
+    title: Remote Emergency Stop
+    text: >
+      An authorized operator at the remote operations center shall be able to
+      command an emergency stop on any shuttle vehicle, resulting in the vehicle
+      reaching a complete halt within 5 seconds of command receipt.
+    rationale: >
+      Derived from SN-009. Regulatory requirements for autonomous vehicles at
+      SAE Level 4 mandate a remote intervention capability to halt vehicle motion
+      in case of detected anomaly or emergency.
+    traces_to: [SN-009]
+    verification_method: Demonstration
+    priority: Critical
+    allocated_to: [V2X_Communication, Safety_Monitor, Drive_by_Wire]
+    acceptance_criteria: >
+      Live demonstration: operator issues emergency stop command from remote
+      console; vehicle shall reach complete halt within 5 s as measured by
+      vehicle telemetry timestamp of v=0 versus command transmission timestamp.
+
+  - id: SR-013
+    title: Passenger Capacity
+    text: >
+      The shuttle shall accommodate a minimum of 8 seated passengers and
+      1 wheelchair position simultaneously, with all seating positions equipped
+      with lap-and-shoulder restraints.
+    rationale: >
+      Derived from SN-002, SN-003. A minimum of 8+1 capacity is necessary to
+      provide useful throughput on the campus route while maintaining ADA
+      wheelchair accommodation.
+    traces_to: [SN-002, SN-003]
+    verification_method: Inspection
+    priority: High
+    allocated_to: [Passenger_Management]
+    acceptance_criteria: >
+      Physical inspection and dimensional verification shall confirm 8 passenger
+      seats with restraints and 1 designated wheelchair securement position
+      meeting FMVSS 222 standards.
+
+  - id: SR-014
+    title: Pedestrian and Cyclist Detection
+    text: >
+      The system shall detect pedestrians at a range of not less than 20 meters
+      and cyclists at a range of not less than 25 meters under adverse weather
+      conditions including light rain (visibility >= 100 m).
+    rationale: >
+      Derived from SN-001. Pedestrians and cyclists are the most vulnerable
+      road users on campus. Extended detection range is necessary to allow
+      sufficient braking distance at operating speeds.
+    traces_to: [SN-001]
+    verification_method: Test
+    priority: Critical
+    allocated_to: [Perception]
+    acceptance_criteria: >
+      Standardized test with calibrated pedestrian and cyclist mannequins at
+      20 m and 25 m ranges respectively in simulated light rain (< 10 mm/hr);
+      detection rate shall be >= 99% across 100 trials per target class.
+
+  - id: SR-015
+    title: Localization Accuracy
+    text: >
+      The system shall maintain vehicle position knowledge with an accuracy
+      of 0.1 meters RMS under normal operating conditions using map-matched
+      sensor fusion, independent of GNSS signal availability.
+    rationale: >
+      Derived from SR-003. Accurate localization is a prerequisite for route
+      adherence. GNSS-independent accuracy ensures operation under signal
+      blockage from campus buildings.
+    traces_to: [SN-001, SN-010]
+    verification_method: Test
+    priority: High
+    allocated_to: [Navigation, Perception]
+    acceptance_criteria: >
+      Localization accuracy test: compare onboard position estimate to ground
+      truth RTK-GPS reference over 1 km of route; RMS error shall be <= 0.1 m
+      over the full run, measured in both GNSS-available and GNSS-denied zones.
+
+  - id: SR-016
+    title: V2X Communication Latency
+    text: >
+      The V2X communication subsystem shall exchange safety-critical messages
+      with roadside infrastructure and other vehicles with an end-to-end latency
+      of no more than 100 milliseconds under campus network conditions.
+    traces_to: [SN-007, SN-009]
+    rationale: >
+      Derived from SN-007, SN-009. V2X safety messages such as intersection
+      clearance signals require low latency to be actionable. 100 ms is the
+      maximum latency permitted under ETSI ITS-G5 safety messaging standards.
+    verification_method: Test
+    priority: High
+    allocated_to: [V2X_Communication]
+    acceptance_criteria: >
+      Network measurement test: 1000 V2X safety message round trips at peak
+      campus network load shall show 99th-percentile end-to-end latency <= 100 ms.
+
+  - id: SR-017
+    title: Maintenance Serviceability
+    text: >
+      The system shall be designed such that planned preventive maintenance
+      tasks (sensor cleaning, battery inspection, tire check) can be completed
+      within 2 hours by a single trained technician without specialized tooling
+      beyond a standard automotive kit.
+    traces_to: [SN-005]
+    rationale: >
+      Derived from SN-005. High maintenance burden increases operational cost
+      and reduces availability. Serviceability design ensures maintenance fits
+      within overnight windows.
+    verification_method: Demonstration
+    priority: Medium
+    allocated_to: [Perception, Drive_by_Wire]
+    acceptance_criteria: >
+      Timed maintenance demonstration with a trained technician performing the
+      full planned maintenance task list; total time shall not exceed 2 hours.
+
+  - id: SR-018
+    title: Passenger Emergency Intercom
+    text: >
+      The shuttle shall provide an audible and visual two-way intercom system
+      enabling passengers to communicate directly with the remote operations
+      center at any time during vehicle operation.
+    traces_to: [SN-007, SN-009]
+    rationale: >
+      Derived from SN-007, SN-009. In the absence of a driver, passengers must
+      have a direct communication channel to a human operator for assistance,
+      emergencies, or information.
+    verification_method: Demonstration
+    priority: High
+    allocated_to: [Passenger_Management, V2X_Communication]
+    acceptance_criteria: >
+      Live demonstration: passenger activates intercom; operations center
+      receives audio and video within 3 s; two-way voice communication is
+      confirmed intelligible.
+
+  - id: SR-019
+    title: Geofence Enforcement
+    text: >
+      The system shall refuse to initiate or continue autonomous motion outside
+      the digitally defined campus geofence boundary, and shall execute a
+      controlled stop if geofence boundary violation is detected during operation.
+    traces_to: [SN-001, SN-010]
+    rationale: >
+      Derived from SN-001, SN-010. Containment within the campus boundary ensures
+      the vehicle cannot inadvertently enter public roads for which it is not
+      certified, creating regulatory and safety risks.
+    verification_method: Test
+    priority: Critical
+    allocated_to: [Navigation, Safety_Monitor]
+    acceptance_criteria: >
+      Geofence violation test: command vehicle toward boundary; system shall
+      initiate controlled stop before crossing geofence line in 10 of 10 trials.
+
+  - id: SR-020
+    title: Data Logging and Event Recording
+    text: >
+      The system shall record sensor data, control commands, vehicle state, and
+      all safety-critical events at a minimum rate of 10 Hz to an onboard
+      tamper-evident storage medium with a minimum retention capacity of 72 hours
+      of operational data.
+    traces_to: [SN-009, SN-006]
+    rationale: >
+      Derived from SN-009, SN-006. Event logs are required for post-incident
+      investigation, regulatory compliance, and continuous improvement of
+      autonomous driving algorithms.
+    verification_method: Analysis
+    priority: High
+    allocated_to: [Safety_Monitor, Navigation]
+    acceptance_criteria: >
+      Analysis of onboard storage architecture shall confirm 72-hour capacity
+      at 10 Hz logging rate; tamper-evidence mechanism (cryptographic hash chain)
+      shall be verified by design review.

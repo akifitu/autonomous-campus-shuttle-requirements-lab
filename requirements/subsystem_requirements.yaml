@@ -1,0 +1,402 @@
+---
+# Subsystem Requirements — Autonomous Campus Shuttle System
+# Document ID: SUB-REQ-001
+# Revision: 1.0
+# Date: 2026-04-05
+
+metadata:
+  project: Autonomous Campus Shuttle System
+  document_type: Subsystem Requirements Specification
+  revision: "1.0"
+  date: "2026-04-05"
+  author: Systems Engineering Team
+  status: Approved
+  parent_document: System Requirements SR-REQ-001
+
+subsystem_requirements:
+  # ── PERCEPTION SUBSYSTEM ───────────────────────────────────────────────────
+  - id: SUB-001
+    title: LiDAR Point Cloud Rate
+    subsystem: Perception
+    text: >
+      The LiDAR sensor array shall produce a 360-degree point cloud at a minimum
+      scan rate of 10 Hz with an angular resolution of no greater than 0.2 degrees
+      in horizontal and 0.4 degrees in vertical planes.
+    rationale: >
+      Derived from SR-001, SR-014. A 10 Hz scan rate ensures obstacle position
+      data is refreshed within 100 ms, sufficient to support braking decisions
+      at maximum operating speed. Angular resolution drives obstacle size
+      discrimination at detection range limits.
+    traces_to: [SR-001, SR-014]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Perception
+    acceptance_criteria: >
+      Bench test: LiDAR operating at nominal voltage shall produce point clouds
+      at >= 10 Hz measured over 60 s; angular resolution shall be confirmed via
+      calibration target at 20 m range.
+
+  - id: SUB-002
+    title: Camera Imaging Performance
+    subsystem: Perception
+    text: >
+      The camera array shall include a minimum of 6 cameras providing full 360-
+      degree surround coverage with an overlap of at least 20 degrees between
+      adjacent fields of view, each operating at a minimum of 30 frames per
+      second at a resolution of not less than 1920 x 1080 pixels.
+    rationale: >
+      Derived from SR-001, SR-014. Surround camera coverage eliminates blind
+      spots. Overlap between adjacent cameras provides redundant coverage at
+      field boundaries. 30 fps and 1080p resolution support neural network
+      inference for pedestrian and cyclist detection.
+    traces_to: [SR-001, SR-014]
+    verification_method: Inspection
+    priority: High
+    allocated_to: Perception
+    acceptance_criteria: >
+      Physical inspection of camera mounting positions and design documentation
+      shall confirm 360-degree coverage with >= 20-degree overlap; camera
+      specifications shall confirm >= 30 fps at 1920x1080.
+
+  - id: SUB-003
+    title: Sensor Fusion Output Latency
+    subsystem: Perception
+    text: >
+      The perception subsystem shall produce a fused environment model output
+      (object list with position, velocity, class, and confidence) at a rate
+      of not less than 10 Hz with a maximum end-to-end processing latency of
+      100 milliseconds from sensor data capture to fused output availability.
+    rationale: >
+      Derived from SR-001, SR-010. The fused environment model is consumed by
+      the navigation and safety monitor subsystems. Latency above 100 ms
+      introduces stale obstacle data at maximum speed, reducing effective
+      braking distance.
+    traces_to: [SR-001, SR-010]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Perception
+    acceptance_criteria: >
+      Instrumented latency measurement from hardware trigger on sensor capture
+      to availability of fused output on the internal data bus; 99th-percentile
+      latency shall be <= 100 ms over a 5-minute operational period.
+
+  - id: SUB-004
+    title: Perception Health Monitoring
+    subsystem: Perception
+    text: >
+      The perception subsystem shall continuously monitor the operational status
+      of each sensor unit and publish a health status message to the system
+      safety bus within 1 second of detecting any sensor fault condition,
+      including signal loss, range degradation, or contamination alert.
+    rationale: >
+      Derived from SR-010, SR-011. Rapid fault detection and reporting is
+      required to trigger graceful degradation or safe stop procedures in the
+      safety monitor within the system-level response time budgets.
+    traces_to: [SR-010, SR-011]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Perception
+    acceptance_criteria: >
+      Fault injection test: disconnect a LiDAR unit; health status message
+      indicating fault shall appear on safety bus within 1 s in 10 of 10 trials.
+
+  # ── NAVIGATION SUBSYSTEM ───────────────────────────────────────────────────
+  - id: SUB-005
+    title: HD Map Integration
+    subsystem: Navigation
+    text: >
+      The navigation subsystem shall maintain an onboard high-definition map
+      of all designated campus routes with lane-level accuracy of 0.05 meters,
+      updated from the operations center at least once per 24-hour period.
+    rationale: >
+      Derived from SR-003, SR-015. Lane-level HD maps are required for precise
+      path planning and map-matched localization. Daily updates ensure the map
+      reflects current campus conditions including temporary closures.
+    traces_to: [SR-003, SR-015]
+    verification_method: Inspection
+    priority: High
+    allocated_to: Navigation
+    acceptance_criteria: >
+      Design review of map data format and storage; accuracy verified by
+      comparing stored map coordinates to surveyed ground control points
+      using RTK-GPS (delta <= 0.05 m at 10 representative points).
+
+  - id: SUB-006
+    title: Path Planning Cycle Time
+    subsystem: Navigation
+    text: >
+      The navigation subsystem shall generate an updated planned path from the
+      current vehicle position to the next designated stop within 200 milliseconds
+      of receiving an updated environment model from the perception subsystem.
+    rationale: >
+      Derived from SR-003, SR-015. Path planning must complete within the
+      planning cycle to provide Drive-by-Wire with updated trajectory commands
+      before the next control cycle begins.
+    traces_to: [SR-003, SR-015]
+    verification_method: Test
+    priority: High
+    allocated_to: Navigation
+    acceptance_criteria: >
+      Logged planning cycle timestamps over a full route traversal shall show
+      99th-percentile planning latency <= 200 ms.
+
+  - id: SUB-007
+    title: GNSS-Denied Localization
+    subsystem: Navigation
+    text: >
+      The navigation subsystem shall maintain vehicle position accuracy within
+      0.2 meters RMS for a minimum of 60 seconds of continuous GNSS signal
+      outage using LiDAR-to-map matching and wheel odometry fusion.
+    rationale: >
+      Derived from SR-015. Campus buildings create GNSS multipath and outage
+      zones. Continued localization accuracy during GNSS denial is required to
+      maintain route adherence and safety margins.
+    traces_to: [SR-015]
+    verification_method: Test
+    priority: High
+    allocated_to: Navigation
+    acceptance_criteria: >
+      GNSS antenna masked for 60 s during route traversal; position error
+      relative to RTK-GPS reference shall remain <= 0.2 m RMS throughout the
+      masked interval across 5 test runs.
+
+  - id: SUB-008
+    title: Geofence Boundary Enforcement
+    subsystem: Navigation
+    text: >
+      The navigation subsystem shall reject any planned path that would route
+      the vehicle outside the geofence boundary and shall issue a stop command
+      to Drive-by-Wire if the vehicle's estimated position is within 5 meters
+      of the geofence boundary without an approved route segment.
+    rationale: >
+      Derived from SR-019. The navigation subsystem is responsible for path
+      generation and therefore must enforce geofence compliance at the planning
+      level. The 5-meter buffer provides stopping distance margin at reduced
+      campus speeds.
+    traces_to: [SR-019]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Navigation
+    acceptance_criteria: >
+      Command vehicle toward geofence boundary at 25 km/h; stop command shall
+      be issued when vehicle is >= 5 m from boundary; vehicle stops before
+      crossing boundary in 10 of 10 trials.
+
+  # ── DRIVE-BY-WIRE SUBSYSTEM ────────────────────────────────────────────────
+  - id: SUB-009
+    title: Steering Actuator Response
+    subsystem: Drive_by_Wire
+    text: >
+      The drive-by-wire steering actuator shall execute commanded steering angle
+      changes from 0 to maximum design angle within 0.5 seconds with a steady-
+      state error of no greater than 0.5 degrees at any commanded angle within
+      the operating envelope.
+    rationale: >
+      Derived from SR-003. Steering response time and accuracy directly determine
+      lateral path tracking performance. The 0.5 s response budget is derived
+      from the 200 ms planning cycle plus a 300 ms actuation margin.
+    traces_to: [SR-003, SR-002]
+    verification_method: Test
+    priority: High
+    allocated_to: Drive_by_Wire
+    acceptance_criteria: >
+      Bench test with actuator commanded through full range at 1 Hz; time to
+      reach commanded angle shall be <= 0.5 s; steady-state error shall be
+      <= 0.5 degrees at five representative angles across operating range.
+
+  - id: SUB-010
+    title: Emergency Braking Performance
+    subsystem: Drive_by_Wire
+    text: >
+      The drive-by-wire braking system shall achieve a deceleration of not less
+      than 5 m/s² within 0.3 seconds of receiving an emergency brake command,
+      on a dry paved surface.
+    rationale: >
+      Derived from SR-001, SR-012. A 5 m/s² deceleration from 25 km/h (6.94 m/s)
+      produces a stopping distance of approximately 4.8 m, satisfying the SR-001
+      5-meter stopping requirement with margin. The 0.3 s response time is
+      allocated from the SR-012 5-second total emergency stop budget.
+    traces_to: [SR-001, SR-012]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Drive_by_Wire
+    acceptance_criteria: >
+      Instrumented brake test from 25 km/h on dry pavement: peak deceleration
+      >= 5 m/s² achieved within 0.3 s of command; stopping distance <= 5 m.
+      Three consecutive runs required.
+
+  - id: SUB-011
+    title: Speed Limiter Enforcement
+    subsystem: Drive_by_Wire
+    text: >
+      The drive-by-wire throttle control shall enforce a hard speed limit of
+      25 km/h in normal mode and 10 km/h in degraded sensor mode, independent
+      of any navigation path commands, using onboard wheel speed sensors as
+      the reference.
+    rationale: >
+      Derived from SR-002, SR-010. The speed limiter must be enforced at the
+      actuator level to prevent navigation software errors from causing speed
+      exceedances. Hardware-level enforcement provides a fail-safe layer.
+    traces_to: [SR-002, SR-010]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Drive_by_Wire
+    acceptance_criteria: >
+      Command vehicle to exceed speed limit via navigation override; onboard
+      wheel speed log shall show no exceedance of 25 km/h (normal) or 10 km/h
+      (degraded) limits in 5 of 5 trials per mode.
+
+  # ── PASSENGER MANAGEMENT SUBSYSTEM ────────────────────────────────────────
+  - id: SUB-012
+    title: Door Interlock Safety
+    subsystem: Passenger_Management
+    text: >
+      The passenger management subsystem shall prevent vehicle motion while any
+      passenger door or boarding ramp is in an open or intermediate state,
+      enforced by a hardware interlock that inhibits the drive-by-wire throttle
+      release signal.
+    rationale: >
+      Derived from SR-005, SR-013. Door interlock prevents vehicle movement
+      while passengers are boarding or alighting, eliminating a class of
+      entrapment and fall hazards.
+    traces_to: [SR-005, SR-013]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Passenger_Management
+    acceptance_criteria: >
+      Test: command vehicle motion with door in open state; vehicle shall not
+      move; throttle release signal absence confirmed by electrical measurement
+      in 10 of 10 trials.
+
+  - id: SUB-013
+    title: Passenger Occupancy Sensing
+    subsystem: Passenger_Management
+    text: >
+      The passenger management subsystem shall determine the number of occupied
+      seats and presence of a wheelchair occupant with an accuracy of +/- 1 seat
+      using seat load sensors or optical counting, and shall publish occupancy
+      data to the V2X subsystem within 5 seconds of a change in occupancy state.
+    rationale: >
+      Derived from SR-009, SR-013. Accurate occupancy data supports real-time
+      passenger information (SR-009) and capacity management. Five-second
+      publish latency aligns with the SR-009 update interval requirement.
+    traces_to: [SR-009, SR-013]
+    verification_method: Test
+    priority: High
+    allocated_to: Passenger_Management
+    acceptance_criteria: >
+      Load 0, 4, 8 passengers; system-reported occupancy shall match actual
+      count within +/- 1 seat in each configuration; change detection shall
+      be published within 5 s of seating state change.
+
+  # ── V2X COMMUNICATION SUBSYSTEM ────────────────────────────────────────────
+  - id: SUB-014
+    title: DSRC/C-V2X Dual-Mode Operation
+    subsystem: V2X_Communication
+    text: >
+      The V2X communication subsystem shall support both DSRC (IEEE 802.11p)
+      at 5.9 GHz and Cellular V2X (C-V2X, 3GPP Release 14) PC5 interface,
+      with automatic fallback to the available interface if the primary
+      interface becomes unavailable.
+    rationale: >
+      Derived from SR-016, SR-009. Dual-mode V2X support ensures communication
+      continuity in environments where only one interface type infrastructure
+      is deployed, maximizing interoperability with campus and municipal
+      roadside equipment.
+    traces_to: [SR-016, SR-009]
+    verification_method: Test
+    priority: High
+    allocated_to: V2X_Communication
+    acceptance_criteria: >
+      Test with primary interface disabled: automatic switchover to secondary
+      interface shall occur within 2 s; end-to-end message latency shall remain
+      <= 100 ms on the secondary interface.
+
+  - id: SUB-015
+    title: Remote Operations Link Security
+    subsystem: V2X_Communication
+    text: >
+      The communications link between the shuttle and the remote operations
+      center shall use TLS 1.3 with mutual certificate authentication and
+      shall encrypt all transmitted data using AES-256-GCM. Certificate
+      revocation shall be checked against the university CA CRL at vehicle
+      startup and every 6 hours of operation.
+    rationale: >
+      Derived from SR-008. TLS 1.3 with AES-256-GCM provides current best-
+      practice transport security. Mutual authentication prevents both server
+      impersonation and unauthorized client connections. Regular CRL checks
+      ensure compromised certificates are rejected.
+    traces_to: [SR-008]
+    verification_method: Test
+    priority: Critical
+    allocated_to: V2X_Communication
+    acceptance_criteria: >
+      Security test: attempt connection with revoked certificate; connection
+      shall be rejected. Wireshark capture of operational traffic shall confirm
+      all payload data is encrypted (no plaintext fields visible).
+
+  # ── SAFETY MONITOR SUBSYSTEM ───────────────────────────────────────────────
+  - id: SUB-016
+    title: Safety Monitor Watchdog
+    subsystem: Safety_Monitor
+    text: >
+      The safety monitor shall implement a hardware watchdog timer that triggers
+      a controlled emergency brake engagement if the safety monitor software
+      task fails to assert a heartbeat signal within a 200-millisecond window.
+    rationale: >
+      Derived from SR-011, SR-012. A hardware watchdog provides a fail-safe
+      mechanism that operates independently of software to detect safety monitor
+      software failure and initiate braking without requiring any software
+      action.
+    traces_to: [SR-011, SR-012]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Safety_Monitor
+    acceptance_criteria: >
+      Suspend safety monitor software task via controlled fault injection;
+      emergency brake shall engage within 250 ms (200 ms watchdog + 50 ms
+      margin) in 10 of 10 trials.
+
+  - id: SUB-017
+    title: Operational Mode State Machine
+    subsystem: Safety_Monitor
+    text: >
+      The safety monitor shall implement and enforce the system operational mode
+      state machine with the following states: Standby, Loading, InTransit,
+      Unloading, Emergency_Stop, and Maintenance. State transitions shall only
+      occur upon receipt of valid authenticated commands or defined trigger
+      conditions; invalid transition attempts shall be logged and rejected.
+    rationale: >
+      Derived from SR-012, SR-020. A formally defined state machine prevents
+      undefined system behavior at mode boundaries and ensures that safety-
+      critical interlocks are enforced per state (e.g., no motion in Loading
+      or Unloading states).
+    traces_to: [SR-012, SR-020]
+    verification_method: Test
+    priority: Critical
+    allocated_to: Safety_Monitor
+    acceptance_criteria: >
+      Attempt all invalid state transitions (e.g., Standby to InTransit without
+      Loading confirmation); each invalid attempt shall be rejected and logged;
+      all valid transitions shall succeed within 1 s of trigger.
+
+  - id: SUB-018
+    title: Event Log Integrity
+    subsystem: Safety_Monitor
+    text: >
+      The safety monitor shall append a SHA-256 hash of each log record to the
+      preceding record's hash (hash chain) and shall verify the integrity of
+      the log chain on demand, rejecting any record whose hash does not match
+      the chain.
+    rationale: >
+      Derived from SR-020. A cryptographic hash chain provides tamper evidence
+      for the event log, ensuring that post-incident log data has not been
+      altered. This is required for forensic use and regulatory compliance.
+    traces_to: [SR-020]
+    verification_method: Test
+    priority: High
+    allocated_to: Safety_Monitor
+    acceptance_criteria: >
+      Modify one log record byte directly in storage; integrity verification
+      shall report chain failure at the modified record and all subsequent
+      records in 10 of 10 trials. Unmodified log shall pass verification.

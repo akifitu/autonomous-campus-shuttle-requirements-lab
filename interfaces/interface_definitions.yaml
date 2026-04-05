@@ -1,0 +1,393 @@
+---
+# Interface Definitions — Autonomous Campus Shuttle System
+# Document ID: ICD-001
+# Revision: 1.0
+# Date: 2026-04-05
+
+metadata:
+  project: Autonomous Campus Shuttle System
+  document_type: Interface Control Document
+  revision: "1.0"
+  date: "2026-04-05"
+  author: Systems Engineering Team
+  status: Approved
+
+interfaces:
+  - id: ICD-001
+    name: LiDAR Sensor Interface
+    description: >
+      Defines the electrical, mechanical, and data interface between the
+      LiDAR sensor array and the Perception subsystem processing unit.
+    provider: Perception Subsystem (LiDAR hardware)
+    consumer: Perception Subsystem (Fusion Processor)
+    interface_type: Data / Electrical
+
+    physical_layer:
+      connector: M12 A-coded 8-pin circular connector
+      cable: Cat6A shielded Ethernet, max length 10 m
+      mounting: Four M6 bolts, vibration isolator gasket, IP67 rating required
+
+    electrical:
+      supply_voltage: 12V DC nominal (10.5V – 14.5V operating range)
+      max_current: 5.0 A per sensor unit
+      grounding: Chassis ground, star topology at vehicle PDU
+      esd_protection: IEC 61000-4-2 Level 3 required at connector
+
+    data_link:
+      protocol: 100BASE-TX Ethernet (IEEE 802.3)
+      framing: UDP/IP unicast
+      destination_port: 2368
+      packet_rate: 1876 packets/second (Velodyne VLP-32C equivalent)
+      packet_size: 1206 bytes (data) + 42 bytes (UDP/IP/Ethernet headers)
+      byte_order: Little-endian
+
+    data_format:
+      point_fields:
+        - name: x
+          type: float32
+          unit: meters
+        - name: y
+          type: float32
+          unit: meters
+        - name: z
+          type: float32
+          unit: meters
+        - name: intensity
+          type: uint8
+          unit: dimensionless (0–255)
+        - name: ring
+          type: uint8
+          unit: channel index
+        - name: timestamp
+          type: uint32
+          unit: microseconds (relative to top-of-second)
+      coordinate_frame: Sensor-centered, X-forward, Y-left, Z-up
+      range: 0.5 m to 100 m
+      range_accuracy: "+/- 0.02 m (1-sigma, at 20 m, white target)"
+      angular_resolution_horizontal: 0.2 degrees
+      angular_resolution_vertical: 0.4 degrees
+      scan_rate: 10 Hz (configurable 10–20 Hz)
+
+    timing:
+      synchronization: PPS (pulse-per-second) from vehicle GNSS module
+      sync_accuracy: "+/- 1 microsecond"
+      latency_sensor_to_ethernet: "< 0.5 ms"
+
+    fault_signaling:
+      method: NMEA-style status byte in packet header
+      fault_codes:
+        - code: 0x00
+          meaning: Normal operation
+        - code: 0x01
+          meaning: Temperature warning (> 60°C)
+        - code: 0x02
+          meaning: Temperature critical (> 70°C) — scan rate reduced
+        - code: 0x03
+          meaning: Sensor hardware fault — data invalid
+        - code: 0x04
+          meaning: Dirty lens alert — performance degraded
+
+  - id: ICD-002
+    name: CAN Bus Vehicle Interface
+    description: >
+      Defines the CAN bus interface between the Drive-by-Wire subsystem and
+      the vehicle chassis actuators (steering, braking, throttle) and
+      vehicle body electronics (doors, ramp, lights, horn).
+    provider: Drive-by-Wire ECU
+    consumer: Vehicle Chassis Actuators and Body ECUs
+    interface_type: Data / Control
+
+    physical_layer:
+      standard: ISO 11898-2 High-Speed CAN
+      bus_topology: Linear with 120-ohm termination at each end
+      wire_gauge: 0.5 mm² twisted pair, shielded
+      max_bus_length: 40 m at 500 kbit/s
+      connector: Deutsch DT04-4P (4-pin) at each node
+
+    data_link:
+      bit_rate: 500 kbit/s
+      frame_format: CAN 2.0B (29-bit extended identifier)
+      bus_load_max: 70% nominal, 85% peak
+      error_handling: CAN error frames per ISO 11898; nodes enter bus-off
+                      after 255 consecutive errors
+
+    message_definitions:
+      - message_id: "0x18FF0101"
+        name: DBW_SteeringCommand
+        direction: Drive-by-Wire → Steering ECU
+        cycle_time_ms: 20
+        fields:
+          - name: steering_angle_cmd
+            bit_start: 0
+            length_bits: 16
+            factor: 0.01
+            offset: -327.68
+            unit: degrees
+            range: [-40.0, 40.0]
+          - name: steering_rate_limit
+            bit_start: 16
+            length_bits: 8
+            factor: 1.0
+            offset: 0
+            unit: degrees/second
+            range: [0, 200]
+          - name: control_mode
+            bit_start: 24
+            length_bits: 2
+            values:
+              0: Manual
+              1: Autonomous
+              2: Emergency_Stop
+              3: Reserved
+
+      - message_id: "0x18FF0102"
+        name: DBW_BrakeCommand
+        direction: Drive-by-Wire → Brake ECU
+        cycle_time_ms: 10
+        fields:
+          - name: brake_pressure_cmd
+            bit_start: 0
+            length_bits: 12
+            factor: 0.1
+            offset: 0
+            unit: bar
+            range: [0.0, 160.0]
+          - name: emergency_brake
+            bit_start: 12
+            length_bits: 1
+            values:
+              0: Normal
+              1: Emergency
+          - name: brake_mode
+            bit_start: 13
+            length_bits: 2
+            values:
+              0: Off
+              1: Service
+              2: Emergency
+              3: Hold
+
+      - message_id: "0x18FF0103"
+        name: DBW_ThrottleCommand
+        direction: Drive-by-Wire → Motor Controller
+        cycle_time_ms: 20
+        fields:
+          - name: torque_request_pct
+            bit_start: 0
+            length_bits: 10
+            factor: 0.1
+            offset: 0
+            unit: percent
+            range: [0.0, 100.0]
+          - name: regen_braking_pct
+            bit_start: 10
+            length_bits: 10
+            factor: 0.1
+            offset: 0
+            unit: percent
+            range: [0.0, 100.0]
+          - name: speed_limit
+            bit_start: 20
+            length_bits: 8
+            factor: 0.1
+            offset: 0
+            unit: km/h
+            range: [0.0, 25.0]
+
+      - message_id: "0x18FF0201"
+        name: CHASSIS_SteeringStatus
+        direction: Steering ECU → Drive-by-Wire
+        cycle_time_ms: 20
+        fields:
+          - name: steering_angle_actual
+            bit_start: 0
+            length_bits: 16
+            factor: 0.01
+            offset: -327.68
+            unit: degrees
+          - name: steering_torque
+            bit_start: 16
+            length_bits: 12
+            factor: 0.1
+            offset: -204.8
+            unit: Nm
+          - name: fault_code
+            bit_start: 28
+            length_bits: 4
+            values:
+              0: OK
+              1: Sensor_Fault
+              2: Actuator_Fault
+              3: Overtemperature
+              4: Power_Fault
+
+      - message_id: "0x18FF0301"
+        name: BODY_DoorStatus
+        direction: Body ECU → Drive-by-Wire
+        cycle_time_ms: 100
+        fields:
+          - name: door_front_state
+            bit_start: 0
+            length_bits: 2
+            values:
+              0: Closed_Locked
+              1: Closed_Unlocked
+              2: Opening
+              3: Open
+          - name: door_rear_state
+            bit_start: 2
+            length_bits: 2
+            values:
+              0: Closed_Locked
+              1: Closed_Unlocked
+              2: Opening
+              3: Open
+          - name: ramp_state
+            bit_start: 4
+            length_bits: 2
+            values:
+              0: Stowed
+              1: Deploying
+              2: Deployed
+              3: Fault
+          - name: interlock_active
+            bit_start: 6
+            length_bits: 1
+            values:
+              0: Released
+              1: Active
+
+  - id: ICD-003
+    name: V2X Communication Interface
+    description: >
+      Defines the interface between the V2X Communication subsystem and
+      external entities including roadside units (RSUs), other vehicles
+      (OBUs), and the remote operations center.
+    provider: V2X Communication Subsystem
+    consumer: Remote Operations Center / Roadside Units / Other OBUs
+    interface_type: Wireless Data
+
+    physical_layer:
+      dsrc:
+        standard: IEEE 802.11p (WAVE)
+        frequency: 5.9 GHz (5.850–5.925 GHz)
+        channel_bandwidth: 10 MHz
+        tx_power: 23 dBm EIRP maximum
+        antenna: Dual-polarization omnidirectional, roof-mounted
+        range: 300 m typical, 1000 m maximum line-of-sight
+      cv2x:
+        standard: 3GPP Release 14 C-V2X PC5
+        frequency: 5.9 GHz (PC5) / LTE cellular (Uu)
+        mode: Mode 4 (sidelink, autonomous resource selection)
+        tx_power: 23 dBm
+        antenna: Shared with DSRC via RF switch
+
+    application_layer:
+      standard: SAE J2735 DSRC Message Set Dictionary (2020)
+      messages:
+        - name: BSM (Basic Safety Message)
+          message_id: "0x0014"
+          tx_rate: 10 Hz
+          content: [vehicle_id, position, speed, heading, brake_status, size]
+          security: IEEE 1609.2 signed, pseudonym certificate
+
+        - name: SPAT (Signal Phase and Timing)
+          message_id: "0x0013"
+          rx_only: true
+          source: Roadside Unit
+          content: [intersection_id, phase_state, min_end_time, max_end_time]
+
+        - name: MAP (Map Data)
+          message_id: "0x0012"
+          rx_only: true
+          source: Roadside Unit
+          content: [intersection_geometry, lane_attributes, connection_links]
+
+        - name: TIM (Traveler Information Message)
+          message_id: "0x001F"
+          rx_only: true
+          source: Operations Center
+          content: [advisory_type, affected_region, start_time, duration]
+
+    remote_operations_link:
+      protocol: MQTT over TLS 1.3
+      broker: campus-ops.university.edu
+      port: 8883
+      qos_level: 2 (exactly-once delivery)
+      keepalive: 30 seconds
+      topics:
+        - path: "shuttle/{vehicle_id}/telemetry"
+          direction: Vehicle → OC
+          rate: 1 Hz
+          payload: [position, speed, heading, battery_soc, mode, fault_flags]
+        - path: "shuttle/{vehicle_id}/command"
+          direction: OC → Vehicle
+          payload: [command_type, parameters, nonce, signature]
+          commands: [EMERGENCY_STOP, RESUME, SET_DESTINATION, SET_MODE, REQUEST_STATUS]
+        - path: "shuttle/{vehicle_id}/alerts"
+          direction: Vehicle → OC
+          trigger: event-driven
+          payload: [alert_type, severity, timestamp, vehicle_state]
+
+    security:
+      transport: TLS 1.3 (RFC 8446)
+      cipher_suites: [TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256]
+      authentication: Mutual X.509 certificate (University CA, 4096-bit RSA)
+      message_signing: ECDSA P-256 per command message
+      certificate_validity: 1 year
+      crl_check_interval: 6 hours
+
+  - id: ICD-004
+    name: Passenger HMI Interface
+    description: >
+      Defines the interface between the Passenger Management subsystem and
+      the in-vehicle Human-Machine Interface components accessible to passengers.
+    provider: Passenger Management Subsystem
+    consumer: Passengers
+    interface_type: Human / Data
+
+    display:
+      type: 10.1-inch capacitive touchscreen, anti-glare
+      resolution: 1280 x 800 pixels
+      brightness: 600 cd/m² minimum (sunlight readable)
+      languages: [English, Spanish, Mandarin]
+      accessibility:
+        - WCAG 2.1 Level AA contrast ratios
+        - Font size minimum 18pt for primary information
+        - Screen reader output via Bluetooth HFP for visually impaired passengers
+      displayed_information:
+        - Current vehicle location on route map
+        - Next stop name and estimated time of arrival (seconds resolution)
+        - Current passenger count and remaining capacity
+        - Vehicle operational mode (In Service / Loading / Emergency)
+        - Operations center intercom button
+
+    audio:
+      announcement_system: 8-ohm 10W speakers, minimum 2 per cabin
+      spl_minimum: 75 dB(A) at 1 m in ambient 70 dB(A) environment
+      tts_engine: Neural TTS, English and Spanish voices
+      announcements:
+        - Approaching stop (30 s before arrival)
+        - Doors opening / closing
+        - Emergency stop activation
+        - Service disruption advisory
+      intercom:
+        type: Two-way voice, full-duplex
+        codec: G.711 PCM, 64 kbit/s
+        activation: Capacitive touch button, minimum 25 mm diameter, backlit
+        visual_indicator: Green LED ring when connected, red LED when on hold
+
+    emergency_button:
+      location: One per seating zone, maximum 1.5 m from any seat
+      color: Red, 40 mm diameter
+      label: "EMERGENCY — CALL OPERATOR"
+      braille: Yes
+      action:
+        - Immediately opens two-way intercom to remote operations center
+        - Activates amber interior light pulsing at 1 Hz
+        - Sends PASSENGER_EMERGENCY alert via V2X to operations center
+
+    physical_accessibility:
+      reach_range: All controls within 380–1220 mm AFF (ADA 308.3)
+      operable_parts: No tight grasping or twisting required (ADA 309.4)
+      knee_clearance: 685 mm min height, 280 mm min depth under HMI panel

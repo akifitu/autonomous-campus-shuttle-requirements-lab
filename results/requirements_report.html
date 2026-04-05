@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autonomous Campus Shuttle System — Requirements Report</title>
+<style>
+  :root {
+    --primary:   #1a3a5c;
+    --secondary: #2d6ca2;
+    --accent:    #4a9eda;
+    --success:   #2e7d32;
+    --warning:   #e65100;
+    --danger:    #b71c1c;
+    --light:     #f0f4f8;
+    --text:      #1a1a2e;
+    --border:    #ccd6e0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: #f7f9fc;
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 24px 32px;
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+  header .meta { font-size: 0.85rem; opacity: 0.8; }
+
+  nav {
+    background: var(--secondary);
+    padding: 0 32px;
+    display: flex;
+    gap: 4px;
+  }
+  nav a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    border-bottom: 3px solid transparent;
+    display: inline-block;
+  }
+  nav a:hover { color: #fff; border-bottom-color: var(--accent); }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+
+  section { margin-bottom: 48px; }
+  section h2 {
+    font-size: 1.2rem;
+    color: var(--primary);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6px;
+    margin-bottom: 20px;
+  }
+  section h3 { font-size: 1rem; color: var(--secondary); margin: 16px 0 8px; }
+
+  /* Metric Cards */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .metric-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .metric-card .value { font-size: 2rem; font-weight: 700; color: var(--secondary); }
+  .metric-card .label { font-size: 0.78rem; color: #555; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric-card.critical .value { color: var(--danger); }
+  .metric-card.success .value { color: var(--success); }
+  .metric-card.warning .value { color: var(--warning); }
+
+  /* Status Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-critical  { background: #fce4ec; color: var(--danger); }
+  .badge-high      { background: #fff3e0; color: #bf360c; }
+  .badge-medium    { background: #e8f5e9; color: #1b5e20; }
+  .badge-low       { background: #e3f2fd; color: #0d47a1; }
+  .badge-test      { background: #e8eaf6; color: #283593; }
+  .badge-demo      { background: #e0f2f1; color: #004d40; }
+  .badge-insp      { background: #fff8e1; color: #f57f17; }
+  .badge-analysis  { background: #f3e5f5; color: #4a148c; }
+  .badge-pass      { background: #e8f5e9; color: var(--success); }
+  .badge-fail      { background: #fce4ec; color: var(--danger); }
+  .badge-error     { background: #fce4ec; color: var(--danger); }
+  .badge-warning   { background: #fff3e0; color: var(--warning); }
+  .badge-info      { background: #e3f2fd; color: #1565c0; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    font-size: 0.83rem;
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--light); }
+
+  /* Requirement Cards */
+  .req-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .req-card.critical-border { border-left-color: var(--danger); }
+  .req-card.high-border     { border-left-color: var(--warning); }
+  .req-card.medium-border   { border-left-color: #43a047; }
+
+  .req-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .req-id { font-weight: 700; color: var(--primary); font-size: 0.9rem; }
+  .req-title { font-weight: 600; color: var(--text); }
+  .req-text { color: #333; margin-bottom: 8px; line-height: 1.6; }
+  .req-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: #555; margin-top: 6px; }
+  .req-traces { font-size: 0.8rem; color: var(--secondary); margin-top: 4px; }
+
+  .req-details { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .req-details summary { cursor: pointer; font-size: 0.82rem; color: var(--secondary); font-weight: 600; }
+  .req-details-body { margin-top: 8px; font-size: 0.82rem; color: #333; }
+  .req-details-body p { margin-bottom: 6px; }
+  .req-details-body strong { color: var(--primary); }
+
+  /* Quality Issues */
+  .issue-row-error td { background: #fff5f5; }
+  .issue-row-warning td { background: #fffdf0; }
+
+  /* Progress Bars */
+  .progress-wrap { background: #e0e0e0; border-radius: 99px; height: 10px; overflow: hidden; margin: 4px 0; }
+  .progress-bar  { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+  .progress-good { background: var(--success); }
+  .progress-warn { background: var(--warning); }
+  .progress-bad  { background: var(--danger); }
+
+  /* Traceability chains */
+  .trace-chain { font-size: 0.82rem; color: #333; }
+  .trace-chain .arrow { color: var(--accent); margin: 0 4px; }
+  .trace-node { background: var(--light); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; display: inline-block; margin: 2px; }
+  .trace-node.sn  { border-color: #388e3c; color: #1b5e20; background: #f1f8e9; }
+  .trace-node.sr  { border-color: #1565c0; color: #0d47a1; background: #e8eaf6; }
+  .trace-node.sub { border-color: #6a1b9a; color: #4a148c; background: #f3e5f5; }
+  .trace-node.tc  { border-color: #00695c; color: #004d40; background: #e0f2f1; }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 0.8rem;
+    color: #888;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+
+  @media print {
+    nav { display: none; }
+    .req-details[open] { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Autonomous Campus Shuttle System — Requirements Report</h1>
+  <div class="meta">
+    Generated: 2026-04-05 15:16 UTC &nbsp;|&nbsp;
+    Revision: 1.0 &nbsp;|&nbsp;
+    Status: <strong>Approved</strong>
+  </div>
+</header>
+
+<nav>
+  <a href="#overview">Overview</a>
+  <a href="#stakeholder-needs">Stakeholder Needs</a>
+  <a href="#system-requirements">System Requirements</a>
+  <a href="#subsystem-requirements">Subsystem Requirements</a>
+  <a href="#quality">Quality Analysis</a>
+  <a href="#traceability">Traceability</a>
+  <a href="#test-coverage">Test Coverage</a>
+</nav>
+
+<main>
+
+<!-- ── OVERVIEW ─────────────────────────────────────────────────────────── -->
+<section id="overview">
+  <h2>Overview</h2>
+
+  <div class="metric-grid">
+    <div class="metric-card">
+      <div class="value">10</div>
+      <div class="label">Stakeholder Needs</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">20</div>
+      <div class="label">System Requirements</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">18</div>
+      <div class="label">Subsystem Requirements</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">48</div>
+      <div class="label">Total Requirements</div>
+    </div>
+    <div class="metric-card success">
+      <div class="value">0</div>
+      <div class="label">Quality Errors</div>
+    </div>
+    <div class="metric-card warning">
+      <div class="value">23</div>
+      <div class="label">Quality Warnings</div>
+    </div>
+    <div class="metric-card warning">
+      <div class="value">65%</div>
+      <div class="label">SR Test Coverage</div>
+    </div>
+    <div class="metric-card warning">
+      <div class="value">67%</div>
+      <div class="label">SUB Test Coverage</div>
+    </div>
+  </div>
+
+  <h3>Requirements by Priority</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Priority</th><th>Count</th><th>Distribution</th></tr>
+    
+    <tr>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td>19</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar progress-bad"
+               style="width: 50.0%"></div>
+        </div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td><span class="badge badge-high">High</span></td>
+      <td>18</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar progress-warn"
+               style="width: 47.0%"></div>
+        </div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td><span class="badge badge-medium">Medium</span></td>
+      <td>1</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar progress-good"
+               style="width: 3.0%"></div>
+        </div>
+      </td>
+    </tr>
+    
+  </table>
+  </div>
+
+  <h3 style="margin-top:20px">Requirements by Verification Method</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Method</th><th>Count</th><th>Distribution</th></tr>
+    
+    <tr>
+      <td><span class="badge badge-analysis">Analysis</span></td>
+      <td>2</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar progress-good"
+               style="width: 5.0%"></div>
+        </div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td><span class="badge badge-demo">Demonstration</span></td>
+      <td>3</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar progress-good"
+               style="width: 8.0%"></div>
+        </div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td><span class="badge badge-insp">Inspection</span></td>
+      <td>5</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar progress-good"
+               style="width: 13.0%"></div>
+        </div>
+      </td>
+    </tr>
+    
+    <tr>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>28</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar progress-good"
+               style="width: 74.0%"></div>
+        </div>
+      </td>
+    </tr>
+    
+  </table>
+  </div>
+</section>
+
+<!-- ── STAKEHOLDER NEEDS ─────────────────────────────────────────────────── -->
+<section id="stakeholder-needs">
+  <h2>Stakeholder Needs (10)</h2>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-001</span>
+      <span class="req-title">Safe Passenger Transport</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Safety</span>
+    </div>
+    <div class="req-text">The campus shuttle system shall transport passengers safely along designated routes without collisions, injuries, or incidents attributable to autonomous system failure.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-001, STK-004</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Passenger safety is the primary concern of the university administration and the campus safety office. Any incident resulting in injury would have severe legal, reputational, and ethical consequences.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-001</span><span class="trace-node sr">SR-002</span><span class="trace-node sr">SR-003</span><span class="trace-node sr">SR-014</span><span class="trace-node sr">SR-015</span><span class="trace-node sr">SR-019</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-002</span>
+      <span class="req-title">Reliable On-Demand Service</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Performance</span>
+    </div>
+    <div class="req-text">The shuttle system shall provide reliable on-demand or scheduled service between campus stops with a maximum wait time acceptable to passengers during normal operating hours.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-002, STK-001</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Passengers need predictable, timely transportation. Unreliable service will result in low adoption and reversion to personal vehicles, defeating the sustainability goals of the program.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-004</span><span class="trace-node sr">SR-007</span><span class="trace-node sr">SR-013</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-003</span>
+      <span class="req-title">Accessibility Compliance</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Compliance</span>
+    </div>
+    <div class="req-text">The shuttle system shall be accessible to passengers with physical disabilities, including wheelchair users, in compliance with the Americans with Disabilities Act (ADA) and applicable campus accessibility standards.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-002, STK-001</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Federal law and university policy require equal access for all members of the campus community regardless of physical ability.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-005</span><span class="trace-node sr">SR-013</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-004</span>
+      <span class="req-title">Environmental Sustainability</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Sustainability</span>
+    </div>
+    <div class="req-text">The shuttle system shall operate using zero direct-emission propulsion, consistent with the university&#39;s carbon neutrality commitments.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-001, STK-003</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> The university has a published commitment to carbon neutrality. The shuttle fleet must contribute to this goal rather than increase emissions.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-006</span><span class="trace-node sr">SR-007</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-005</span>
+      <span class="req-title">Low Operational Cost</span>
+      <span class="badge badge-medium">Medium</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Economics</span>
+    </div>
+    <div class="req-text">The shuttle system shall minimize ongoing operational expenditure compared to an equivalent manned shuttle fleet over a 10-year lifecycle.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-001</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Budget justification for autonomous operation depends on demonstrable cost savings relative to driver salaries, insurance, and maintenance.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-017</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-006</span>
+      <span class="req-title">Cybersecurity Protection</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Security</span>
+    </div>
+    <div class="req-text">The shuttle system shall protect against unauthorized access, command injection, and data exfiltration through all communication interfaces.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-004, STK-005, STK-006</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Autonomous vehicles with network connectivity present attack surfaces that could be exploited to cause physical harm or steal passenger data.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-008</span><span class="trace-node sr">SR-020</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-007</span>
+      <span class="req-title">Passenger Information and Transparency</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Usability</span>
+    </div>
+    <div class="req-text">The shuttle system shall provide real-time information to passengers regarding vehicle location, estimated arrival time, capacity, and operational status through accessible interfaces.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-002</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Passengers need actionable information to plan their movements. Opacity in system status reduces trust and usability.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-009</span><span class="trace-node sr">SR-016</span><span class="trace-node sr">SR-018</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-008</span>
+      <span class="req-title">Graceful Degradation Under Sensor Failure</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Safety</span>
+    </div>
+    <div class="req-text">The shuttle system shall continue safe operation or execute a controlled safe stop when one or more sensors report degraded or failed status, without requiring immediate human intervention.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-004, STK-001</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Sensor degradation (e.g., LiDAR obscured by rain, camera lens dirty) is a foreseeable operational condition. The system must not become uncontrolled when individual sensors fail.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-001</span><span class="trace-node sr">SR-010</span><span class="trace-node sr">SR-011</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-009</span>
+      <span class="req-title">Remote Monitoring and Override Capability</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Operations</span>
+    </div>
+    <div class="req-text">Operations staff shall be able to monitor all shuttle vehicles in real time and issue override commands including emergency stop from a remote operations center.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-001, STK-004, STK-006</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Regulatory and operational requirements mandate that a human supervisor can intervene in autonomous vehicle operations without being physically present on the vehicle.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-010</span><span class="trace-node sr">SR-012</span><span class="trace-node sr">SR-016</span><span class="trace-node sr">SR-018</span><span class="trace-node sr">SR-020</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  <div class="req-card">
+    <div class="req-header">
+      <span class="req-id">SN-010</span>
+      <span class="req-title">Minimal Campus Infrastructure Disruption</span>
+      <span class="badge badge-medium">Medium</span>
+      <span class="badge" style="background:#e8f5e9;color:#1b5e20;">Infrastructure</span>
+    </div>
+    <div class="req-text">The shuttle system shall operate within existing campus road infrastructure without requiring permanent physical modifications that would disrupt pedestrian or vehicle traffic patterns.</div>
+    <div class="req-meta">
+      <span>Stakeholders: STK-003, STK-001</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Campus facilities management cannot support disruptive or permanent infrastructure changes to roadways, parking, or pedestrian paths as a prerequisite for shuttle operation.</p>
+        <p><strong>Derived System Requirements:</strong>
+          
+          
+            <span class="trace-node sr">SR-002</span><span class="trace-node sr">SR-003</span><span class="trace-node sr">SR-015</span><span class="trace-node sr">SR-019</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+</section>
+
+<!-- ── SYSTEM REQUIREMENTS ───────────────────────────────────────────────── -->
+<section id="system-requirements">
+  <h2>System Requirements (20)</h2>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-001</span>
+      <span class="req-title">Collision Avoidance</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall detect and avoid stationary and moving obstacles within a minimum detection range of 30 meters and shall bring the vehicle to a complete stop within 5 meters when an obstacle is detected within the emergency braking envelope.</div>
+    <div class="req-meta">
+      <span>Allocated to: Perception, Safety_Monitor, Drive_by_Wire</span>
+      <span>Traces to: SN-001, SN-008</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-001. Quantified detection range and stopping distance are necessary for the perception and braking subsystems to be sized correctly and verified against a measurable threshold.</p>
+        <p><strong>Acceptance Criteria:</strong> Vehicle stops within 5 m of a static 0.5 m obstacle placed in the travel lane at an approach speed of 25 km/h during three consecutive test runs.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-001</span><span class="trace-node sub">SUB-002</span><span class="trace-node sub">SUB-003</span><span class="trace-node sub">SUB-010</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-001</span><span class="trace-node tc">TC-010</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-002</span>
+      <span class="req-title">Operational Speed Limit</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall not exceed a maximum speed of 25 km/h during autonomous passenger-carrying operation on campus routes.</div>
+    <div class="req-meta">
+      <span>Allocated to: Navigation, Drive_by_Wire</span>
+      <span>Traces to: SN-001, SN-010</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-001, SN-010. Campus pedestrian density and shared-road environment require low vehicle speed to maintain adequate reaction margins and comply with campus traffic regulations.</p>
+        <p><strong>Acceptance Criteria:</strong> GPS telemetry and onboard speedometer log shall show no exceedance of 25 km/h over a full route traversal in 10 independent test runs.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-009</span><span class="trace-node sub">SUB-011</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-002</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-003</span>
+      <span class="req-title">Route Adherence</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall maintain its lateral position within 0.5 meters of the planned route centerline on straight segments and within 1.0 meter on curved segments with radius greater than 10 meters.</div>
+    <div class="req-meta">
+      <span>Allocated to: Navigation, Drive_by_Wire</span>
+      <span>Traces to: SN-001, SN-010</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-001, SN-010. Route adherence ensures the vehicle stays within designated lanes and does not encroach on pedestrian areas or oncoming traffic.</p>
+        <p><strong>Acceptance Criteria:</strong> Lateral deviation from planned path measured via RTK-GPS over a complete route traversal shall not exceed 0.5 m on straights or 1.0 m on curves in 95% of samples across 5 test runs.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-005</span><span class="trace-node sub">SUB-006</span><span class="trace-node sub">SUB-009</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-004</span>
+      <span class="req-title">Service Availability</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-analysis">Analysis</span>
+    </div>
+    <div class="req-text">The system shall achieve a fleet operational availability of not less than 95% during scheduled operating hours (06:00–22:00, Monday through Friday), averaged over any 30-day period.</div>
+    <div class="req-meta">
+      <span>Allocated to: Navigation, Drive_by_Wire, Safety_Monitor</span>
+      <span>Traces to: SN-002</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-002. A minimum availability threshold ensures the shuttle service is dependable for users. Below 95% availability the service becomes unreliable for daily commute planning.</p>
+        <p><strong>Acceptance Criteria:</strong> Operational logs over a 30-day period shall demonstrate fleet-level availability of &gt;= 95% of scheduled hours, excluding scheduled maintenance windows.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <em>No subsystem requirements allocated</em>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-005</span>
+      <span class="req-title">ADA Compliance — Boarding and Alighting</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-insp">Inspection</span>
+    </div>
+    <div class="req-text">The system shall provide a powered ramp or level boarding surface with a maximum slope of 1:8 (12.5%) and a minimum clear width of 0.9 meters for wheelchair access at every designated stop.</div>
+    <div class="req-meta">
+      <span>Allocated to: Passenger_Management</span>
+      <span>Traces to: SN-003</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-003. ADA Standards for Accessible Design Section 810.5 defines ramp slope and width requirements for transit vehicles.</p>
+        <p><strong>Acceptance Criteria:</strong> Physical inspection of deployed ramp geometry using calibrated measuring tools; slope shall not exceed 12.5% and clear width shall be &gt;= 0.9 m.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-012</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-011</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-006</span>
+      <span class="req-title">Zero Direct Emissions</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-insp">Inspection</span>
+    </div>
+    <div class="req-text">The system propulsion shall be fully electric with no onboard internal combustion engine. All traction energy shall be supplied from a battery electric storage system.</div>
+    <div class="req-meta">
+      <span>Allocated to: Drive_by_Wire</span>
+      <span>Traces to: SN-004</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-004. Battery electric propulsion eliminates tailpipe emissions, satisfying the university&#39;s carbon neutrality commitment.</p>
+        <p><strong>Acceptance Criteria:</strong> Design documentation and physical inspection shall confirm absence of any combustion engine or fuel tank. Battery capacity documentation shall be provided.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <em>No subsystem requirements allocated</em>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-007</span>
+      <span class="req-title">Battery Range</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall provide a minimum operational range of 80 km on a single full charge under nominal load conditions (full passenger capacity, ambient temperature 20°C).</div>
+    <div class="req-meta">
+      <span>Allocated to: Drive_by_Wire</span>
+      <span>Traces to: SN-004, SN-002</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-004, SN-002. The campus route loop is approximately 3 km. An 80 km range provides over 26 full round trips between charges, supporting a full operating day without mid-shift charging interruptions.</p>
+        <p><strong>Acceptance Criteria:</strong> Vehicle shall complete 80 km of continuous route traversal from a full charge state before battery state-of-charge reaches 10%, measured under controlled test conditions.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <em>No subsystem requirements allocated</em>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-008</span>
+      <span class="req-title">Cybersecurity — Authentication</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">All external command interfaces to the shuttle system, including the remote operations center link and V2X communication channel, shall require cryptographic authentication using certificates issued by a university- controlled Certificate Authority before any command is executed.</div>
+    <div class="req-meta">
+      <span>Allocated to: V2X_Communication, Safety_Monitor</span>
+      <span>Traces to: SN-006</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-006. Unauthenticated external commands could allow an attacker to issue arbitrary motion commands to the vehicle, creating a direct safety risk.</p>
+        <p><strong>Acceptance Criteria:</strong> Penetration test shall demonstrate that injected unauthenticated commands over the remote operations link and V2X interface are rejected by the system with no vehicle response.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-015</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-009</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-009</span>
+      <span class="req-title">Real-Time Passenger Information</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall broadcast vehicle GPS position, estimated time of arrival at the next stop, and current passenger occupancy to the campus passenger information system at an update interval not exceeding 5 seconds.</div>
+    <div class="req-meta">
+      <span>Allocated to: V2X_Communication, Navigation</span>
+      <span>Traces to: SN-007</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-007. Five-second updates provide near-real-time tracking data that enables accurate ETA computation and display at stops.</p>
+        <p><strong>Acceptance Criteria:</strong> Telemetry log from a 30-minute operational session shall show position update intervals &lt;= 5 s in &gt;= 99% of samples.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-013</span><span class="trace-node sub">SUB-014</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-013</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-010</span>
+      <span class="req-title">Sensor Fault Graceful Degradation</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">Upon detection of a single sensor unit failure (LiDAR or camera), the system shall continue autonomous operation at a reduced maximum speed of 10 km/h using remaining functional sensors, and shall notify the remote operations center within 3 seconds of fault detection.</div>
+    <div class="req-meta">
+      <span>Allocated to: Perception, Safety_Monitor, Navigation</span>
+      <span>Traces to: SN-008, SN-009</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-008. Graceful degradation prevents a single sensor failure from causing an immediate uncontrolled stop that could strand passengers, while speed reduction maintains safety margins with reduced sensor coverage.</p>
+        <p><strong>Acceptance Criteria:</strong> Test with simulated single LiDAR unit failure: system shall reduce speed to &lt;= 10 km/h within 2 s of fault injection and transmit fault notification to remote operations center within 3 s.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-003</span><span class="trace-node sub">SUB-004</span><span class="trace-node sub">SUB-011</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-003</span><span class="trace-node tc">TC-005</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-011</span>
+      <span class="req-title">Multi-Sensor Fault Safe Stop</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">Upon simultaneous detection of failure of two or more primary sensor units, the system shall initiate a controlled safe stop, bring the vehicle to a complete halt at the nearest safe location, and maintain hazard signaling until manually cleared by an authorized operator.</div>
+    <div class="req-meta">
+      <span>Allocated to: Safety_Monitor, Drive_by_Wire</span>
+      <span>Traces to: SN-008</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-008. With multiple simultaneous sensor failures, the system no longer has sufficient environmental awareness to maintain safe operation. A controlled stop is the safest recoverable action.</p>
+        <p><strong>Acceptance Criteria:</strong> Test with simulated dual sensor failure: vehicle shall come to a complete stop within 30 m, activate hazard lights, and require authenticated operator command to resume motion.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-004</span><span class="trace-node sub">SUB-016</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-006</span><span class="trace-node tc">TC-015</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-012</span>
+      <span class="req-title">Remote Emergency Stop</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-demo">Demonstration</span>
+    </div>
+    <div class="req-text">An authorized operator at the remote operations center shall be able to command an emergency stop on any shuttle vehicle, resulting in the vehicle reaching a complete halt within 5 seconds of command receipt.</div>
+    <div class="req-meta">
+      <span>Allocated to: V2X_Communication, Safety_Monitor, Drive_by_Wire</span>
+      <span>Traces to: SN-009</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-009. Regulatory requirements for autonomous vehicles at SAE Level 4 mandate a remote intervention capability to halt vehicle motion in case of detected anomaly or emergency.</p>
+        <p><strong>Acceptance Criteria:</strong> Live demonstration: operator issues emergency stop command from remote console; vehicle shall reach complete halt within 5 s as measured by vehicle telemetry timestamp of v=0 versus command transmission timestamp.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-010</span><span class="trace-node sub">SUB-016</span><span class="trace-node sub">SUB-017</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-004</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-013</span>
+      <span class="req-title">Passenger Capacity</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-insp">Inspection</span>
+    </div>
+    <div class="req-text">The shuttle shall accommodate a minimum of 8 seated passengers and 1 wheelchair position simultaneously, with all seating positions equipped with lap-and-shoulder restraints.</div>
+    <div class="req-meta">
+      <span>Allocated to: Passenger_Management</span>
+      <span>Traces to: SN-002, SN-003</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-002, SN-003. A minimum of 8+1 capacity is necessary to provide useful throughput on the campus route while maintaining ADA wheelchair accommodation.</p>
+        <p><strong>Acceptance Criteria:</strong> Physical inspection and dimensional verification shall confirm 8 passenger seats with restraints and 1 designated wheelchair securement position meeting FMVSS 222 standards.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-012</span><span class="trace-node sub">SUB-013</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-014</span>
+      <span class="req-title">Pedestrian and Cyclist Detection</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall detect pedestrians at a range of not less than 20 meters and cyclists at a range of not less than 25 meters under adverse weather conditions including light rain (visibility &gt;= 100 m).</div>
+    <div class="req-meta">
+      <span>Allocated to: Perception</span>
+      <span>Traces to: SN-001</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-001. Pedestrians and cyclists are the most vulnerable road users on campus. Extended detection range is necessary to allow sufficient braking distance at operating speeds.</p>
+        <p><strong>Acceptance Criteria:</strong> Standardized test with calibrated pedestrian and cyclist mannequins at 20 m and 25 m ranges respectively in simulated light rain (&lt; 10 mm/hr); detection rate shall be &gt;= 99% across 100 trials per target class.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-001</span><span class="trace-node sub">SUB-002</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-010</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-015</span>
+      <span class="req-title">Localization Accuracy</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall maintain vehicle position knowledge with an accuracy of 0.1 meters RMS under normal operating conditions using map-matched sensor fusion, independent of GNSS signal availability.</div>
+    <div class="req-meta">
+      <span>Allocated to: Navigation, Perception</span>
+      <span>Traces to: SN-001, SN-010</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-003. Accurate localization is a prerequisite for route adherence. GNSS-independent accuracy ensures operation under signal blockage from campus buildings.</p>
+        <p><strong>Acceptance Criteria:</strong> Localization accuracy test: compare onboard position estimate to ground truth RTK-GPS reference over 1 km of route; RMS error shall be &lt;= 0.1 m over the full run, measured in both GNSS-available and GNSS-denied zones.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-005</span><span class="trace-node sub">SUB-006</span><span class="trace-node sub">SUB-007</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-012</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-016</span>
+      <span class="req-title">V2X Communication Latency</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The V2X communication subsystem shall exchange safety-critical messages with roadside infrastructure and other vehicles with an end-to-end latency of no more than 100 milliseconds under campus network conditions.</div>
+    <div class="req-meta">
+      <span>Allocated to: V2X_Communication</span>
+      <span>Traces to: SN-007, SN-009</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-007, SN-009. V2X safety messages such as intersection clearance signals require low latency to be actionable. 100 ms is the maximum latency permitted under ETSI ITS-G5 safety messaging standards.</p>
+        <p><strong>Acceptance Criteria:</strong> Network measurement test: 1000 V2X safety message round trips at peak campus network load shall show 99th-percentile end-to-end latency &lt;= 100 ms.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-014</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-008</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card medium-border">
+    <div class="req-header">
+      <span class="req-id">SR-017</span>
+      <span class="req-title">Maintenance Serviceability</span>
+      <span class="badge badge-medium">Medium</span>
+      <span class="badge badge-demo">Demonstration</span>
+    </div>
+    <div class="req-text">The system shall be designed such that planned preventive maintenance tasks (sensor cleaning, battery inspection, tire check) can be completed within 2 hours by a single trained technician without specialized tooling beyond a standard automotive kit.</div>
+    <div class="req-meta">
+      <span>Allocated to: Perception, Drive_by_Wire</span>
+      <span>Traces to: SN-005</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-005. High maintenance burden increases operational cost and reduces availability. Serviceability design ensures maintenance fits within overnight windows.</p>
+        <p><strong>Acceptance Criteria:</strong> Timed maintenance demonstration with a trained technician performing the full planned maintenance task list; total time shall not exceed 2 hours.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <em>No subsystem requirements allocated</em>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-018</span>
+      <span class="req-title">Passenger Emergency Intercom</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-demo">Demonstration</span>
+    </div>
+    <div class="req-text">The shuttle shall provide an audible and visual two-way intercom system enabling passengers to communicate directly with the remote operations center at any time during vehicle operation.</div>
+    <div class="req-meta">
+      <span>Allocated to: Passenger_Management, V2X_Communication</span>
+      <span>Traces to: SN-007, SN-009</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-007, SN-009. In the absence of a driver, passengers must have a direct communication channel to a human operator for assistance, emergencies, or information.</p>
+        <p><strong>Acceptance Criteria:</strong> Live demonstration: passenger activates intercom; operations center receives audio and video within 3 s; two-way voice communication is confirmed intelligible.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <em>No subsystem requirements allocated</em>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SR-019</span>
+      <span class="req-title">Geofence Enforcement</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The system shall refuse to initiate or continue autonomous motion outside the digitally defined campus geofence boundary, and shall execute a controlled stop if geofence boundary violation is detected during operation.</div>
+    <div class="req-meta">
+      <span>Allocated to: Navigation, Safety_Monitor</span>
+      <span>Traces to: SN-001, SN-010</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-001, SN-010. Containment within the campus boundary ensures the vehicle cannot inadvertently enter public roads for which it is not certified, creating regulatory and safety risks.</p>
+        <p><strong>Acceptance Criteria:</strong> Geofence violation test: command vehicle toward boundary; system shall initiate controlled stop before crossing geofence line in 10 of 10 trials.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-008</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-007</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SR-020</span>
+      <span class="req-title">Data Logging and Event Recording</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-analysis">Analysis</span>
+    </div>
+    <div class="req-text">The system shall record sensor data, control commands, vehicle state, and all safety-critical events at a minimum rate of 10 Hz to an onboard tamper-evident storage medium with a minimum retention capacity of 72 hours of operational data.</div>
+    <div class="req-meta">
+      <span>Allocated to: Safety_Monitor, Navigation</span>
+      <span>Traces to: SN-009, SN-006</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Traceability</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SN-009, SN-006. Event logs are required for post-incident investigation, regulatory compliance, and continuous improvement of autonomous driving algorithms.</p>
+        <p><strong>Acceptance Criteria:</strong> Analysis of onboard storage architecture shall confirm 72-hour capacity at 10 Hz logging rate; tamper-evidence mechanism (cryptographic hash chain) shall be verified by design review.</p>
+        <p><strong>Subsystem Requirements:</strong>
+          
+          
+            <span class="trace-node sub">SUB-017</span><span class="trace-node sub">SUB-018</span>
+          
+        </p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-014</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+</section>
+
+<!-- ── SUBSYSTEM REQUIREMENTS ────────────────────────────────────────────── -->
+<section id="subsystem-requirements">
+  <h2>Subsystem Requirements (18)</h2>
+
+  
+  
+  <h3>Drive_by_Wire</h3>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-009</span>
+      <span class="req-title">Steering Actuator Response</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The drive-by-wire steering actuator shall execute commanded steering angle changes from 0 to maximum design angle within 0.5 seconds with a steady- state error of no greater than 0.5 degrees at any commanded angle within the operating envelope.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-003, SR-002</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-003. Steering response time and accuracy directly determine lateral path tracking performance. The 0.5 s response budget is derived from the 200 ms planning cycle plus a 300 ms actuation margin.</p>
+        <p><strong>Acceptance Criteria:</strong> Bench test with actuator commanded through full range at 1 Hz; time to reach commanded angle shall be &lt;= 0.5 s; steady-state error shall be &lt;= 0.5 degrees at five representative angles across operating range.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-010</span>
+      <span class="req-title">Emergency Braking Performance</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The drive-by-wire braking system shall achieve a deceleration of not less than 5 m/s² within 0.3 seconds of receiving an emergency brake command, on a dry paved surface.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-001, SR-012</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-001, SR-012. A 5 m/s² deceleration from 25 km/h (6.94 m/s) produces a stopping distance of approximately 4.8 m, satisfying the SR-001 5-meter stopping requirement with margin. The 0.3 s response time is allocated from the SR-012 5-second total emergency stop budget.</p>
+        <p><strong>Acceptance Criteria:</strong> Instrumented brake test from 25 km/h on dry pavement: peak deceleration &gt;= 5 m/s² achieved within 0.3 s of command; stopping distance &lt;= 5 m. Three consecutive runs required.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-001</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-011</span>
+      <span class="req-title">Speed Limiter Enforcement</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The drive-by-wire throttle control shall enforce a hard speed limit of 25 km/h in normal mode and 10 km/h in degraded sensor mode, independent of any navigation path commands, using onboard wheel speed sensors as the reference.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-002, SR-010</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-002, SR-010. The speed limiter must be enforced at the actuator level to prevent navigation software errors from causing speed exceedances. Hardware-level enforcement provides a fail-safe layer.</p>
+        <p><strong>Acceptance Criteria:</strong> Command vehicle to exceed speed limit via navigation override; onboard wheel speed log shall show no exceedance of 25 km/h (normal) or 10 km/h (degraded) limits in 5 of 5 trials per mode.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-002</span><span class="trace-node tc">TC-003</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <h3>Navigation</h3>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-005</span>
+      <span class="req-title">HD Map Integration</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-insp">Inspection</span>
+    </div>
+    <div class="req-text">The navigation subsystem shall maintain an onboard high-definition map of all designated campus routes with lane-level accuracy of 0.05 meters, updated from the operations center at least once per 24-hour period.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-003, SR-015</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-003, SR-015. Lane-level HD maps are required for precise path planning and map-matched localization. Daily updates ensure the map reflects current campus conditions including temporary closures.</p>
+        <p><strong>Acceptance Criteria:</strong> Design review of map data format and storage; accuracy verified by comparing stored map coordinates to surveyed ground control points using RTK-GPS (delta &lt;= 0.05 m at 10 representative points).</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-006</span>
+      <span class="req-title">Path Planning Cycle Time</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The navigation subsystem shall generate an updated planned path from the current vehicle position to the next designated stop within 200 milliseconds of receiving an updated environment model from the perception subsystem.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-003, SR-015</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-003, SR-015. Path planning must complete within the planning cycle to provide Drive-by-Wire with updated trajectory commands before the next control cycle begins.</p>
+        <p><strong>Acceptance Criteria:</strong> Logged planning cycle timestamps over a full route traversal shall show 99th-percentile planning latency &lt;= 200 ms.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-007</span>
+      <span class="req-title">GNSS-Denied Localization</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The navigation subsystem shall maintain vehicle position accuracy within 0.2 meters RMS for a minimum of 60 seconds of continuous GNSS signal outage using LiDAR-to-map matching and wheel odometry fusion.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-015</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-015. Campus buildings create GNSS multipath and outage zones. Continued localization accuracy during GNSS denial is required to maintain route adherence and safety margins.</p>
+        <p><strong>Acceptance Criteria:</strong> GNSS antenna masked for 60 s during route traversal; position error relative to RTK-GPS reference shall remain &lt;= 0.2 m RMS throughout the masked interval across 5 test runs.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-012</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-008</span>
+      <span class="req-title">Geofence Boundary Enforcement</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The navigation subsystem shall reject any planned path that would route the vehicle outside the geofence boundary and shall issue a stop command to Drive-by-Wire if the vehicle&#39;s estimated position is within 5 meters of the geofence boundary without an approved route segment.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-019</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-019. The navigation subsystem is responsible for path generation and therefore must enforce geofence compliance at the planning level. The 5-meter buffer provides stopping distance margin at reduced campus speeds.</p>
+        <p><strong>Acceptance Criteria:</strong> Command vehicle toward geofence boundary at 25 km/h; stop command shall be issued when vehicle is &gt;= 5 m from boundary; vehicle stops before crossing boundary in 10 of 10 trials.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-007</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <h3>Passenger_Management</h3>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-012</span>
+      <span class="req-title">Door Interlock Safety</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The passenger management subsystem shall prevent vehicle motion while any passenger door or boarding ramp is in an open or intermediate state, enforced by a hardware interlock that inhibits the drive-by-wire throttle release signal.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-005, SR-013</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-005, SR-013. Door interlock prevents vehicle movement while passengers are boarding or alighting, eliminating a class of entrapment and fall hazards.</p>
+        <p><strong>Acceptance Criteria:</strong> Test: command vehicle motion with door in open state; vehicle shall not move; throttle release signal absence confirmed by electrical measurement in 10 of 10 trials.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-011</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-013</span>
+      <span class="req-title">Passenger Occupancy Sensing</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The passenger management subsystem shall determine the number of occupied seats and presence of a wheelchair occupant with an accuracy of +/- 1 seat using seat load sensors or optical counting, and shall publish occupancy data to the V2X subsystem within 5 seconds of a change in occupancy state.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-009, SR-013</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-009, SR-013. Accurate occupancy data supports real-time passenger information (SR-009) and capacity management. Five-second publish latency aligns with the SR-009 update interval requirement.</p>
+        <p><strong>Acceptance Criteria:</strong> Load 0, 4, 8 passengers; system-reported occupancy shall match actual count within +/- 1 seat in each configuration; change detection shall be published within 5 s of seating state change.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-013</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <h3>Perception</h3>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-001</span>
+      <span class="req-title">LiDAR Point Cloud Rate</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The LiDAR sensor array shall produce a 360-degree point cloud at a minimum scan rate of 10 Hz with an angular resolution of no greater than 0.2 degrees in horizontal and 0.4 degrees in vertical planes.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-001, SR-014</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-001, SR-014. A 10 Hz scan rate ensures obstacle position data is refreshed within 100 ms, sufficient to support braking decisions at maximum operating speed. Angular resolution drives obstacle size discrimination at detection range limits.</p>
+        <p><strong>Acceptance Criteria:</strong> Bench test: LiDAR operating at nominal voltage shall produce point clouds at &gt;= 10 Hz measured over 60 s; angular resolution shall be confirmed via calibration target at 20 m range.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-010</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-002</span>
+      <span class="req-title">Camera Imaging Performance</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-insp">Inspection</span>
+    </div>
+    <div class="req-text">The camera array shall include a minimum of 6 cameras providing full 360- degree surround coverage with an overlap of at least 20 degrees between adjacent fields of view, each operating at a minimum of 30 frames per second at a resolution of not less than 1920 x 1080 pixels.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-001, SR-014</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-001, SR-014. Surround camera coverage eliminates blind spots. Overlap between adjacent cameras provides redundant coverage at field boundaries. 30 fps and 1080p resolution support neural network inference for pedestrian and cyclist detection.</p>
+        <p><strong>Acceptance Criteria:</strong> Physical inspection of camera mounting positions and design documentation shall confirm 360-degree coverage with &gt;= 20-degree overlap; camera specifications shall confirm &gt;= 30 fps at 1920x1080.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-003</span>
+      <span class="req-title">Sensor Fusion Output Latency</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The perception subsystem shall produce a fused environment model output (object list with position, velocity, class, and confidence) at a rate of not less than 10 Hz with a maximum end-to-end processing latency of 100 milliseconds from sensor data capture to fused output availability.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-001, SR-010</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-001, SR-010. The fused environment model is consumed by the navigation and safety monitor subsystems. Latency above 100 ms introduces stale obstacle data at maximum speed, reducing effective braking distance.</p>
+        <p><strong>Acceptance Criteria:</strong> Instrumented latency measurement from hardware trigger on sensor capture to availability of fused output on the internal data bus; 99th-percentile latency shall be &lt;= 100 ms over a 5-minute operational period.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-004</span>
+      <span class="req-title">Perception Health Monitoring</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The perception subsystem shall continuously monitor the operational status of each sensor unit and publish a health status message to the system safety bus within 1 second of detecting any sensor fault condition, including signal loss, range degradation, or contamination alert.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-010, SR-011</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-010, SR-011. Rapid fault detection and reporting is required to trigger graceful degradation or safe stop procedures in the safety monitor within the system-level response time budgets.</p>
+        <p><strong>Acceptance Criteria:</strong> Fault injection test: disconnect a LiDAR unit; health status message indicating fault shall appear on safety bus within 1 s in 10 of 10 trials.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-005</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <h3>Safety_Monitor</h3>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-016</span>
+      <span class="req-title">Safety Monitor Watchdog</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The safety monitor shall implement a hardware watchdog timer that triggers a controlled emergency brake engagement if the safety monitor software task fails to assert a heartbeat signal within a 200-millisecond window.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-011, SR-012</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-011, SR-012. A hardware watchdog provides a fail-safe mechanism that operates independently of software to detect safety monitor software failure and initiate braking without requiring any software action.</p>
+        <p><strong>Acceptance Criteria:</strong> Suspend safety monitor software task via controlled fault injection; emergency brake shall engage within 250 ms (200 ms watchdog + 50 ms margin) in 10 of 10 trials.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-004</span><span class="trace-node tc">TC-006</span><span class="trace-node tc">TC-015</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-017</span>
+      <span class="req-title">Operational Mode State Machine</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The safety monitor shall implement and enforce the system operational mode state machine with the following states: Standby, Loading, InTransit, Unloading, Emergency_Stop, and Maintenance. State transitions shall only occur upon receipt of valid authenticated commands or defined trigger conditions; invalid transition attempts shall be logged and rejected.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-012, SR-020</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-012, SR-020. A formally defined state machine prevents undefined system behavior at mode boundaries and ensures that safety- critical interlocks are enforced per state (e.g., no motion in Loading or Unloading states).</p>
+        <p><strong>Acceptance Criteria:</strong> Attempt all invalid state transitions (e.g., Standby to InTransit without Loading confirmation); each invalid attempt shall be rejected and logged; all valid transitions shall succeed within 1 s of trigger.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <em style="color:#b71c1c">No test cases defined</em>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-018</span>
+      <span class="req-title">Event Log Integrity</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The safety monitor shall append a SHA-256 hash of each log record to the preceding record&#39;s hash (hash chain) and shall verify the integrity of the log chain on demand, rejecting any record whose hash does not match the chain.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-020</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-020. A cryptographic hash chain provides tamper evidence for the event log, ensuring that post-incident log data has not been altered. This is required for forensic use and regulatory compliance.</p>
+        <p><strong>Acceptance Criteria:</strong> Modify one log record byte directly in storage; integrity verification shall report chain failure at the modified record and all subsequent records in 10 of 10 trials. Unmodified log shall pass verification.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-014</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <h3>V2X_Communication</h3>
+  
+  
+  <div class="req-card high-border">
+    <div class="req-header">
+      <span class="req-id">SUB-014</span>
+      <span class="req-title">DSRC/C-V2X Dual-Mode Operation</span>
+      <span class="badge badge-high">High</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The V2X communication subsystem shall support both DSRC (IEEE 802.11p) at 5.9 GHz and Cellular V2X (C-V2X, 3GPP Release 14) PC5 interface, with automatic fallback to the available interface if the primary interface becomes unavailable.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-016, SR-009</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-016, SR-009. Dual-mode V2X support ensures communication continuity in environments where only one interface type infrastructure is deployed, maximizing interoperability with campus and municipal roadside equipment.</p>
+        <p><strong>Acceptance Criteria:</strong> Test with primary interface disabled: automatic switchover to secondary interface shall occur within 2 s; end-to-end message latency shall remain &lt;= 100 ms on the secondary interface.</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-008</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+  <div class="req-card critical-border">
+    <div class="req-header">
+      <span class="req-id">SUB-015</span>
+      <span class="req-title">Remote Operations Link Security</span>
+      <span class="badge badge-critical">Critical</span>
+      <span class="badge badge-test">Test</span>
+    </div>
+    <div class="req-text">The communications link between the shuttle and the remote operations center shall use TLS 1.3 with mutual certificate authentication and shall encrypt all transmitted data using AES-256-GCM. Certificate revocation shall be checked against the university CA CRL at vehicle startup and every 6 hours of operation.</div>
+    <div class="req-meta">
+      <span>Traces to: SR-008</span>
+    </div>
+    <details class="req-details">
+      <summary>Rationale, Acceptance Criteria &amp; Test Cases</summary>
+      <div class="req-details-body">
+        <p><strong>Rationale:</strong> Derived from SR-008. TLS 1.3 with AES-256-GCM provides current best- practice transport security. Mutual authentication prevents both server impersonation and unauthorized client connections. Regular CRL checks ensure compromised certificates are rejected.</p>
+        <p><strong>Acceptance Criteria:</strong> Security test: attempt connection with revoked certificate; connection shall be rejected. Wireshark capture of operational traffic shall confirm all payload data is encrypted (no plaintext fields visible).</p>
+        <p><strong>Test Cases:</strong>
+          
+          
+            <span class="trace-node tc">TC-009</span>
+          
+        </p>
+      </div>
+    </details>
+  </div>
+  
+  
+</section>
+
+<!-- ── QUALITY ANALYSIS ──────────────────────────────────────────────────── -->
+<section id="quality">
+  <h2>Quality Analysis</h2>
+
+  <div class="metric-grid">
+    <div class="metric-card success">
+      <div class="value">PASS</div>
+      <div class="label">Overall Status</div>
+    </div>
+    <div class="metric-card critical">
+      <div class="value">0</div>
+      <div class="label">Errors</div>
+    </div>
+    <div class="metric-card warning">
+      <div class="value">23</div>
+      <div class="label">Warnings</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">0</div>
+      <div class="label">Informational</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">18</div>
+      <div class="label">Affected Requirements</div>
+    </div>
+  </div>
+
+  
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>Req ID</th>
+      <th>Severity</th>
+      <th>Issue Type</th>
+      <th>Description</th>
+      <th>Offending Text</th>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SN-002</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>AMBIGUOUS_LANGUAGE</td>
+      <td>Requirement text contains ambiguous term &#39;reliable&#39;. Replace with a measurable, quantified criterion.</td>
+      <td><code>reliable</code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SN-005</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>AMBIGUOUS_LANGUAGE</td>
+      <td>Requirement text contains ambiguous term &#39;minimize&#39;. Replace with a measurable, quantified criterion.</td>
+      <td><code>minimize</code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-001</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-001</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;minimum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-002</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;maximum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-005</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;minimum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-005</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;maximum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-007</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;minimum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-010</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-010</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;maximum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-019</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SR-020</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;minimum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-001</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;minimum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-003</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;maximum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-005</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;at least&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-008</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-009</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>VAGUE_QUANTIFIER</td>
+      <td>Requirement uses &#39;maximum&#39; without a numeric value. Quantifiers must be followed by specific numeric values to be testable.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-013</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-015</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-015</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Requirement contains 3 &#39;shall&#39; clauses. Requirements with more than 2 &#39;shall&#39; clauses are likely compound requirements.</td>
+      <td><code>3x &#39;shall&#39;</code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-017</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-017</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Requirement contains 3 &#39;shall&#39; clauses. Requirements with more than 2 &#39;shall&#39; clauses are likely compound requirements.</td>
+      <td><code>3x &#39;shall&#39;</code></td>
+    </tr>
+    
+    <tr class="issue-row-warning">
+      <td><strong>SUB-018</strong></td>
+      <td><span class="badge badge-warning">WARNING</span></td>
+      <td>COMPOUND_REQUIREMENT</td>
+      <td>Possible compound requirement: contains multiple &#39;shall&#39; clauses joined by &#39;and&#39;. Consider splitting into separate requirements to improve traceability and testability.</td>
+      <td><code></code></td>
+    </tr>
+    
+  </table>
+  </div>
+  
+</section>
+
+<!-- ── TRACEABILITY ──────────────────────────────────────────────────────── -->
+<section id="traceability">
+  <h2>Traceability Matrix</h2>
+
+  
+  
+  <div style="background:#fff5f5;border:1px solid #ef9a9a;border-radius:6px;padding:16px;margin-bottom:20px;">
+    <strong style="color:var(--danger)">Coverage Issues Detected</strong>
+    
+    
+    
+    <p style="margin-top:4px">Untested SRs: SR-003, SR-004, SR-006, SR-007, SR-013, SR-017, SR-018</p>
+    
+    
+    <p style="margin-top:4px">Untested SUBs: SUB-002, SUB-003, SUB-005, SUB-006, SUB-009, SUB-017</p>
+    
+  </div>
+  
+
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>Stakeholder Need</th>
+      <th>System Requirement</th>
+      <th>Subsystem Requirements</th>
+      <th>Test Cases</th>
+      <th>Ver. Method</th>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-001</span>
+        
+        <span class="trace-node sn">SN-008</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-001</span><br/>
+        <small>Collision Avoidance</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-001</span>
+        
+        <span class="trace-node sub">SUB-002</span>
+        
+        <span class="trace-node sub">SUB-003</span>
+        
+        <span class="trace-node sub">SUB-010</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-001</span>
+        
+        <span class="trace-node tc">TC-010</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-001</span>
+        
+        <span class="trace-node sn">SN-010</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-002</span><br/>
+        <small>Operational Speed Limit</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-009</span>
+        
+        <span class="trace-node sub">SUB-011</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-002</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-001</span>
+        
+        <span class="trace-node sn">SN-010</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-003</span><br/>
+        <small>Route Adherence</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-005</span>
+        
+        <span class="trace-node sub">SUB-006</span>
+        
+        <span class="trace-node sub">SUB-009</span>
+        
+        
+      </td>
+      <td>
+        
+        <em style="color:var(--danger)">None</em>
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-002</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-004</span><br/>
+        <small>Service Availability</small>
+      </td>
+      <td>
+        
+        <em>—</em>
+      </td>
+      <td>
+        
+        <em style="color:var(--danger)">None</em>
+      </td>
+      <td><span class="badge badge-analysis">Analysis</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-003</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-005</span><br/>
+        <small>ADA Compliance — Boarding and Alighting</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-012</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-011</span>
+        
+        
+      </td>
+      <td><span class="badge badge-insp">Inspection</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-004</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-006</span><br/>
+        <small>Zero Direct Emissions</small>
+      </td>
+      <td>
+        
+        <em>—</em>
+      </td>
+      <td>
+        
+        <em style="color:var(--danger)">None</em>
+      </td>
+      <td><span class="badge badge-insp">Inspection</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-004</span>
+        
+        <span class="trace-node sn">SN-002</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-007</span><br/>
+        <small>Battery Range</small>
+      </td>
+      <td>
+        
+        <em>—</em>
+      </td>
+      <td>
+        
+        <em style="color:var(--danger)">None</em>
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-006</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-008</span><br/>
+        <small>Cybersecurity — Authentication</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-015</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-009</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-007</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-009</span><br/>
+        <small>Real-Time Passenger Information</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-013</span>
+        
+        <span class="trace-node sub">SUB-014</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-013</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-008</span>
+        
+        <span class="trace-node sn">SN-009</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-010</span><br/>
+        <small>Sensor Fault Graceful Degradation</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-003</span>
+        
+        <span class="trace-node sub">SUB-004</span>
+        
+        <span class="trace-node sub">SUB-011</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-003</span>
+        
+        <span class="trace-node tc">TC-005</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-008</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-011</span><br/>
+        <small>Multi-Sensor Fault Safe Stop</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-004</span>
+        
+        <span class="trace-node sub">SUB-016</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-006</span>
+        
+        <span class="trace-node tc">TC-015</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-009</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-012</span><br/>
+        <small>Remote Emergency Stop</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-010</span>
+        
+        <span class="trace-node sub">SUB-016</span>
+        
+        <span class="trace-node sub">SUB-017</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-004</span>
+        
+        
+      </td>
+      <td><span class="badge badge-demo">Demonstration</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-002</span>
+        
+        <span class="trace-node sn">SN-003</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-013</span><br/>
+        <small>Passenger Capacity</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-012</span>
+        
+        <span class="trace-node sub">SUB-013</span>
+        
+        
+      </td>
+      <td>
+        
+        <em style="color:var(--danger)">None</em>
+      </td>
+      <td><span class="badge badge-insp">Inspection</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-001</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-014</span><br/>
+        <small>Pedestrian and Cyclist Detection</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-001</span>
+        
+        <span class="trace-node sub">SUB-002</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-010</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-001</span>
+        
+        <span class="trace-node sn">SN-010</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-015</span><br/>
+        <small>Localization Accuracy</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-005</span>
+        
+        <span class="trace-node sub">SUB-006</span>
+        
+        <span class="trace-node sub">SUB-007</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-012</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-007</span>
+        
+        <span class="trace-node sn">SN-009</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-016</span><br/>
+        <small>V2X Communication Latency</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-014</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-008</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-005</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-017</span><br/>
+        <small>Maintenance Serviceability</small>
+      </td>
+      <td>
+        
+        <em>—</em>
+      </td>
+      <td>
+        
+        <em style="color:var(--danger)">None</em>
+      </td>
+      <td><span class="badge badge-demo">Demonstration</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-007</span>
+        
+        <span class="trace-node sn">SN-009</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-018</span><br/>
+        <small>Passenger Emergency Intercom</small>
+      </td>
+      <td>
+        
+        <em>—</em>
+      </td>
+      <td>
+        
+        <em style="color:var(--danger)">None</em>
+      </td>
+      <td><span class="badge badge-demo">Demonstration</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-001</span>
+        
+        <span class="trace-node sn">SN-010</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-019</span><br/>
+        <small>Geofence Enforcement</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-008</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-007</span>
+        
+        
+      </td>
+      <td><span class="badge badge-test">Test</span></td>
+    </tr>
+    
+    
+    
+    
+    <tr>
+      <td>
+        
+        <span class="trace-node sn">SN-009</span>
+        
+        <span class="trace-node sn">SN-006</span>
+        
+        
+      </td>
+      <td>
+        <span class="trace-node sr">SR-020</span><br/>
+        <small>Data Logging and Event Recording</small>
+      </td>
+      <td>
+        
+        <span class="trace-node sub">SUB-017</span>
+        
+        <span class="trace-node sub">SUB-018</span>
+        
+        
+      </td>
+      <td>
+        
+        <span class="trace-node tc">TC-014</span>
+        
+        
+      </td>
+      <td><span class="badge badge-analysis">Analysis</span></td>
+    </tr>
+    
+  </table>
+  </div>
+</section>
+
+<!-- ── TEST COVERAGE ─────────────────────────────────────────────────────── -->
+<section id="test-coverage">
+  <h2>Test Coverage Summary</h2>
+
+  <div class="metric-grid">
+    <div class="metric-card warning">
+      <div class="value">65.0%</div>
+      <div class="label">SR Coverage</div>
+    </div>
+    <div class="metric-card warning">
+      <div class="value">66.7%</div>
+      <div class="label">SUB Coverage</div>
+    </div>
+    <div class="metric-card">
+      <div class="value">15</div>
+      <div class="label">Total Test Cases</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <tr>
+      <th>Requirement ID</th>
+      <th>Title</th>
+      <th>Priority</th>
+      <th>Method</th>
+      <th>Test Cases</th>
+      <th>Status</th>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-001</strong></td>
+      <td>Collision Avoidance</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-001, TC-010</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-002</strong></td>
+      <td>Operational Speed Limit</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-002</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-003</strong></td>
+      <td>Route Adherence</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>—</td>
+      <td>
+        
+        <span class="badge badge-fail">No Coverage</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-004</strong></td>
+      <td>Service Availability</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-analysis">Analysis</span></td>
+      <td>—</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-005</strong></td>
+      <td>ADA Compliance — Boarding and Alighting</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-insp">Inspection</span></td>
+      <td>TC-011</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-006</strong></td>
+      <td>Zero Direct Emissions</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-insp">Inspection</span></td>
+      <td>—</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-007</strong></td>
+      <td>Battery Range</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>—</td>
+      <td>
+        
+        <span class="badge badge-fail">No Coverage</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-008</strong></td>
+      <td>Cybersecurity — Authentication</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-009</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-009</strong></td>
+      <td>Real-Time Passenger Information</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-013</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-010</strong></td>
+      <td>Sensor Fault Graceful Degradation</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-003, TC-005</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-011</strong></td>
+      <td>Multi-Sensor Fault Safe Stop</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-006, TC-015</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-012</strong></td>
+      <td>Remote Emergency Stop</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-demo">Demonstration</span></td>
+      <td>TC-004</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-013</strong></td>
+      <td>Passenger Capacity</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-insp">Inspection</span></td>
+      <td>—</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-014</strong></td>
+      <td>Pedestrian and Cyclist Detection</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-010</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-015</strong></td>
+      <td>Localization Accuracy</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-012</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-016</strong></td>
+      <td>V2X Communication Latency</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-008</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-017</strong></td>
+      <td>Maintenance Serviceability</td>
+      <td><span class="badge badge-medium">Medium</span></td>
+      <td><span class="badge badge-demo">Demonstration</span></td>
+      <td>—</td>
+      <td>
+        
+        <span class="badge badge-fail">No Coverage</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-018</strong></td>
+      <td>Passenger Emergency Intercom</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-demo">Demonstration</span></td>
+      <td>—</td>
+      <td>
+        
+        <span class="badge badge-fail">No Coverage</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-019</strong></td>
+      <td>Geofence Enforcement</td>
+      <td><span class="badge badge-critical">Critical</span></td>
+      <td><span class="badge badge-test">Test</span></td>
+      <td>TC-007</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+    
+    <tr>
+      <td><strong>SR-020</strong></td>
+      <td>Data Logging and Event Recording</td>
+      <td><span class="badge badge-high">High</span></td>
+      <td><span class="badge badge-analysis">Analysis</span></td>
+      <td>TC-014</td>
+      <td>
+        
+        <span class="badge badge-pass">Covered</span>
+        
+      </td>
+    </tr>
+    
+  </table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Autonomous Campus Shuttle Requirements Lab &nbsp;&bull;&nbsp;
+  Generated by report_generator.py &nbsp;&bull;&nbsp;
+  2026-04-05 15:16 UTC
+</footer>
+
+</body>
+</html>

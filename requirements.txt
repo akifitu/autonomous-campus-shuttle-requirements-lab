@@ -1,0 +1,16 @@
+# Requirements — Autonomous Campus Shuttle Requirements Lab
+# Python 3.10+
+
+# YAML parsing (used by requirement_parser, traceability_builder, quality_checker)
+PyYAML>=6.0.1
+
+# HTML report templating
+Jinja2>=3.1.2
+
+# Testing framework
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Optional: type checking and linting (development only)
+# mypy>=1.5.0
+# ruff>=0.1.0

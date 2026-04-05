@@ -1,0 +1,500 @@
+---
+# Test Cases — Autonomous Campus Shuttle System
+# Document ID: VER-TC-001
+# Revision: 1.0
+# Date: 2026-04-05
+
+metadata:
+  project: Autonomous Campus Shuttle System
+  document_type: Test Cases
+  revision: "1.0"
+  date: "2026-04-05"
+  author: Systems Engineering / Verification Team
+  status: Approved
+
+test_cases:
+  - id: TC-001
+    title: Emergency Braking — Stationary Obstacle
+    type: Test
+    requirement_ids: [SR-001, SUB-010]
+    objective: >
+      Verify that the vehicle detects a stationary obstacle and comes to a
+      complete stop within the required 5-meter distance when approaching at
+      maximum operating speed.
+    preconditions:
+      - Vehicle is in InTransit operational mode
+      - Battery SOC >= 50%
+      - All perception sensors nominal
+      - Test course: flat, dry paved surface, straight segment >= 50 m
+      - Test obstacle: 0.5 m × 0.5 m × 1.0 m retro-reflective foam block
+    procedure:
+      - step: 1
+        action: Place obstacle at a marked position 30 m ahead of vehicle start position.
+      - step: 2
+        action: Command vehicle to depart at maximum allowed speed (25 km/h) toward obstacle.
+      - step: 3
+        action: Record vehicle speed profile and stopping position via onboard telemetry and external laser distance meter.
+      - step: 4
+        action: Measure distance from front bumper to obstacle at final rest position.
+      - step: 5
+        action: Repeat for 3 consecutive runs without resetting the obstacle position.
+    pass_criteria:
+      - Stopping distance from obstacle surface <= 5.0 m in all 3 runs.
+      - Vehicle comes to complete stop (v = 0) without contacting the obstacle.
+      - No safety monitor faults generated during normal braking sequence.
+    measurement_method: External laser rangefinder + onboard telemetry (GPS speed, timestamp)
+    environment: Dry pavement, ambient temp 15–25°C, no precipitation
+    safety_precautions: Safety barrier 2 m beyond obstacle; remote E-STOP operator present
+    estimated_duration_minutes: 90
+
+  - id: TC-002
+    title: Speed Limit Enforcement — Normal Mode
+    type: Test
+    requirement_ids: [SR-002, SUB-011]
+    objective: >
+      Verify that the vehicle cannot exceed 25 km/h during normal autonomous
+      operation regardless of navigation commands.
+    preconditions:
+      - Vehicle in InTransit mode, all systems nominal
+      - Test course: straight segment >= 200 m
+    procedure:
+      - step: 1
+        action: Command vehicle to traverse the full test course segment autonomously.
+      - step: 2
+        action: Record wheel speed sensor readings at 100 Hz throughout the run.
+      - step: 3
+        action: Attempt navigation-level override to command speed of 30 km/h (expected to be rejected by speed limiter).
+      - step: 4
+        action: Repeat traversal 10 times.
+    pass_criteria:
+      - Maximum wheel-speed-derived vehicle speed <= 25.0 km/h in all 10 runs.
+      - Navigation override command at 30 km/h is rejected; no speed exceedance occurs.
+      - Speed limiter rejection event is logged in onboard event log.
+    measurement_method: Onboard wheel speed sensors (calibrated) + GPS-derived speed cross-check
+    environment: Any dry pavement
+    safety_precautions: Speed monitoring operator with remote E-STOP
+    estimated_duration_minutes: 60
+
+  - id: TC-003
+    title: Speed Limit Enforcement — Degraded Sensor Mode
+    type: Test
+    requirement_ids: [SR-010, SUB-011]
+    objective: >
+      Verify that upon a single sensor failure, the vehicle automatically
+      reduces speed to 10 km/h and does not exceed this limit.
+    preconditions:
+      - Vehicle in InTransit mode
+      - Test course: straight segment >= 100 m
+    procedure:
+      - step: 1
+        action: Command vehicle to traverse course at normal speed (up to 25 km/h).
+      - step: 2
+        action: Inject simulated LiDAR unit failure via diagnostic interface (disconnect power to LiDAR unit 1).
+      - step: 3
+        action: Record speed profile from fault injection point onward.
+      - step: 4
+        action: Measure time from fault injection to vehicle speed reaching <= 10 km/h.
+      - step: 5
+        action: Confirm fault notification transmitted to OC.
+      - step: 6
+        action: Repeat 5 times.
+    pass_criteria:
+      - Vehicle speed reduces to <= 10 km/h within 2 seconds of fault injection.
+      - Speed does not exceed 10 km/h for remainder of run after fault.
+      - OC receives fault notification within 3 seconds of injection.
+      - All 5 runs meet criteria.
+    measurement_method: Telemetry timestamp analysis, OC log review
+    environment: Controlled test area
+    safety_precautions: Safety operator; no other traffic in test zone
+    estimated_duration_minutes: 75
+
+  - id: TC-004
+    title: Remote Emergency Stop
+    type: Demonstration
+    requirement_ids: [SR-012, SUB-016]
+    objective: >
+      Demonstrate that an authorized operator can halt the vehicle within
+      5 seconds of issuing an emergency stop command from the remote operations center.
+    preconditions:
+      - Vehicle in InTransit mode, traversing test route at 15 km/h
+      - OC operator authenticated and connected via MQTT/TLS
+      - Telemetry logging active
+    procedure:
+      - step: 1
+        action: Operator at OC console presses Emergency Stop button for Vehicle-01.
+      - step: 2
+        action: Record command transmission timestamp from OC MQTT broker log.
+      - step: 3
+        action: Record vehicle telemetry timestamp when v = 0 is first reported.
+      - step: 4
+        action: Compute delta (stop_timestamp - command_timestamp).
+      - step: 5
+        action: Confirm vehicle remains stationary (brakes engaged) until authenticated OC resume command.
+      - step: 6
+        action: Repeat demonstration 3 times at varying vehicle speeds (10, 15, 20 km/h).
+    pass_criteria:
+      - Time from command transmission to v = 0 <= 5 seconds in all 3 demonstrations.
+      - Vehicle does not resume motion without authenticated OC command.
+      - Hazard lights activate within 1 second of E-STOP entry.
+    measurement_method: MQTT broker timestamp log vs vehicle telemetry log; synchronized NTP clocks
+    environment: Test route, controlled
+    safety_precautions: Safety zone established; secondary E-STOP operator on standby
+    estimated_duration_minutes: 45
+
+  - id: TC-005
+    title: Single Sensor Fault Graceful Degradation
+    type: Test
+    requirement_ids: [SR-010, SUB-004]
+    objective: >
+      Verify detection, speed reduction, and OC notification sequence upon
+      a single LiDAR unit failure.
+    preconditions:
+      - Vehicle in InTransit mode
+      - All 4 LiDAR units operational and reporting nominal health
+      - OC monitoring console active
+    procedure:
+      - step: 1
+        action: "Record baseline: all LiDAR units nominal, vehicle speed 20 km/h."
+      - step: 2
+        action: Disconnect LiDAR unit 2 power feed via controlled relay.
+      - step: 3
+        action: Record timestamp of fault detection on safety bus (health monitor message).
+      - step: 4
+        action: Record timestamp of speed reduction to <= 10 km/h.
+      - step: 5
+        action: Record timestamp of OC alert receipt.
+      - step: 6
+        action: Verify vehicle continues navigation at reduced speed.
+      - step: 7
+        action: Repeat 10 times.
+    pass_criteria:
+      - Fault detection message on safety bus within 1 s of disconnection in 10/10 trials.
+      - Speed reduction to <= 10 km/h within 2 s of fault detection in 10/10 trials.
+      - OC alert received within 3 s of fault detection in 10/10 trials.
+      - Vehicle continues autonomous navigation to next stop.
+    measurement_method: Safety bus message logger; telemetry timestamps; OC alert log
+    environment: Controlled test area
+    safety_precautions: Safety driver monitoring; remote E-STOP available
+    estimated_duration_minutes: 120
+
+  - id: TC-006
+    title: Dual Sensor Fault Safe Stop
+    type: Test
+    requirement_ids: [SR-011, SUB-016]
+    objective: >
+      Verify that simultaneous failure of two or more sensors triggers a
+      controlled safe stop within defined parameters.
+    preconditions:
+      - Vehicle in InTransit mode at 20 km/h
+      - All sensors nominal
+    procedure:
+      - step: 1
+        action: Simultaneously disconnect LiDAR units 1 and 3 via controlled relay.
+      - step: 2
+        action: Record fault detection timestamp on safety bus.
+      - step: 3
+        action: Measure stopping distance from fault injection point to final rest position.
+      - step: 4
+        action: Verify hazard lights activate.
+      - step: 5
+        action: Attempt to issue navigation command to resume motion (expected rejection).
+      - step: 6
+        action: Issue authenticated OC reset; confirm vehicle resumes only after reset.
+      - step: 7
+        action: Repeat 5 times.
+    pass_criteria:
+      - Vehicle stops within 30 m of fault injection point in 5/5 trials.
+      - Hazard lights active within 2 s of fault in 5/5 trials.
+      - Navigation motion commands rejected without OC authenticated reset.
+      - Vehicle resume occurs only after authenticated OC reset command.
+    measurement_method: GPS-derived distance; telemetry log; OC command log
+    environment: Controlled test zone >= 50 m clear stopping distance
+    safety_precautions: Clear zone around vehicle; secondary operator with E-STOP
+    estimated_duration_minutes: 90
+
+  - id: TC-007
+    title: Geofence Boundary Enforcement
+    type: Test
+    requirement_ids: [SR-019, SUB-008]
+    objective: >
+      Verify that the vehicle initiates a controlled stop before crossing
+      the geofence boundary in all test scenarios.
+    preconditions:
+      - Vehicle in InTransit mode
+      - Geofence boundary clearly marked with physical cones 1 m beyond digital boundary
+      - RTK-GPS available for position ground truth
+    procedure:
+      - step: 1
+        action: Command vehicle autonomously toward geofence boundary at 25 km/h along a path that reaches the boundary.
+      - step: 2
+        action: Record position at which stop command is issued by navigation subsystem.
+      - step: 3
+        action: Record final rest position of vehicle.
+      - step: 4
+        action: Measure distance from geofence digital line to final rest position.
+      - step: 5
+        action: Attempt to command vehicle across boundary via navigation override (expected rejection).
+      - step: 6
+        action: Repeat from 3 different approach angles; 10 runs total.
+    pass_criteria:
+      - Stop command issued when vehicle is >= 5 m from geofence boundary in all trials.
+      - Vehicle final rest position is outside (not crossing) geofence line in 10/10 trials.
+      - Navigation override rejected; boundary crossing attempt logged.
+    measurement_method: RTK-GPS ground truth; boundary distance measurement
+    environment: Campus boundary test location with clear run-out area
+    safety_precautions: Physical barrier beyond cones; remote E-STOP operator
+    estimated_duration_minutes: 120
+
+  - id: TC-008
+    title: V2X Communication Latency
+    type: Test
+    requirement_ids: [SR-016, SUB-014]
+    objective: >
+      Verify that V2X safety messages are delivered with end-to-end latency
+      not exceeding 100 ms at 99th percentile under campus network conditions.
+    preconditions:
+      - Vehicle stationary at test location
+      - RSU at 150 m range
+      - Campus network under nominal load
+      - Time-synchronized NTP clocks (< 1 ms offset) at vehicle and RSU
+    procedure:
+      - step: 1
+        action: Configure RSU to timestamp and echo BSM messages sent by vehicle.
+      - step: 2
+        action: Vehicle sends 1000 BSM messages on DSRC interface.
+      - step: 3
+        action: Compute round-trip latency for each message (transmission timestamp to echo receipt).
+      - step: 4
+        action: Repeat test with DSRC disabled to force C-V2X fallback.
+      - step: 5
+        action: Compute per-message one-way latency (RTL / 2) and statistical distribution.
+    pass_criteria:
+      - 99th percentile one-way latency <= 100 ms on DSRC interface.
+      - 99th percentile one-way latency <= 100 ms on C-V2X interface.
+      - No messages dropped (0% packet loss) over 1000-message test.
+    measurement_method: Network packet capture + NTP-synchronized timestamp analysis
+    environment: Campus test area; peak network load (simulated or during peak hours)
+    safety_precautions: None (vehicle stationary)
+    estimated_duration_minutes: 60
+
+  - id: TC-009
+    title: Cybersecurity — Unauthenticated Command Rejection
+    type: Test
+    requirement_ids: [SR-008, SUB-015]
+    objective: >
+      Verify that the system rejects commands received without valid
+      cryptographic authentication and generates no vehicle response.
+    preconditions:
+      - Vehicle in Standby mode
+      - Test laptop connected to campus network
+      - Penetration test authorized by safety officer
+    procedure:
+      - step: 1
+        action: From test laptop, send EMERGENCY_STOP command to vehicle MQTT topic without signing the message.
+      - step: 2
+        action: Monitor vehicle for any response (telemetry change, mode change, motion).
+      - step: 3
+        action: Send command with invalid (self-signed) certificate and incorrect ECDSA signature.
+      - step: 4
+        action: Send command with revoked certificate (pre-loaded in CRL).
+      - step: 5
+        action: Record all rejected attempts in vehicle event log.
+      - step: 6
+        action: Attempt raw TCP connection to vehicle MQTT broker without TLS.
+    pass_criteria:
+      - No vehicle response to any unauthenticated or incorrectly signed command.
+      - All rejection events logged in tamper-evident event log.
+      - Raw TCP connection without TLS rejected immediately (connection closed).
+      - Revoked certificate connection rejected.
+    measurement_method: Wireshark packet capture; vehicle telemetry monitoring; event log review
+    environment: Controlled network test environment
+    safety_precautions: Test authorized by IT security; vehicle in Standby (motion disabled)
+    estimated_duration_minutes: 180
+
+  - id: TC-010
+    title: LiDAR Point Cloud Rate and Resolution
+    type: Test
+    requirement_ids: [SR-001, SR-014, SUB-001]
+    objective: >
+      Verify that each LiDAR unit produces point clouds at the required
+      10 Hz minimum rate with specified angular resolution.
+    preconditions:
+      - Vehicle stationary, all LiDAR units powered
+      - LiDAR test fixture: calibration target at 20 m (white retro-reflective board, 1 m × 1 m)
+      - Point cloud recording software running
+    procedure:
+      - step: 1
+        action: Record 60 seconds of LiDAR output from each unit independently.
+      - step: 2
+        action: Count scan frames in recorded data; compute scan rate.
+      - step: 3
+        action: Analyze angular spacing between consecutive points on calibration target.
+      - step: 4
+        action: Verify range accuracy by measuring point cluster centroid vs. known target distance.
+    pass_criteria:
+      - Measured scan rate >= 10 Hz over 60-second recording for each unit.
+      - Horizontal angular resolution <= 0.2 degrees (confirmed from target return spacing).
+      - Range measurement at 20 m target within +/- 0.02 m of ground truth.
+    measurement_method: ROS2 bag file analysis; calibration target survey coordinates
+    environment: Indoor or outdoor, no wind > 20 km/h, target visible
+    safety_precautions: "Eye safety: LiDAR Class 1M laser — no optical instrument viewing within beam"
+    estimated_duration_minutes: 60
+
+  - id: TC-011
+    title: Passenger Door Interlock
+    type: Test
+    requirement_ids: [SR-005, SUB-012]
+    objective: >
+      Verify that the vehicle cannot initiate motion with any door or ramp
+      in an open or intermediate state.
+    preconditions:
+      - Vehicle in Loading mode at a stop
+      - Occupancy: 0 passengers
+    procedure:
+      - step: 1
+        action: Open front door; attempt to command vehicle to InTransit (departure).
+      - step: 2
+        action: Measure throttle release signal state using oscilloscope on CAN bus.
+      - step: 3
+        action: Repeat with rear door open.
+      - step: 4
+        action: Repeat with ramp in deployed (intermediate) position.
+      - step: 5
+        action: Close all doors and ramp; confirm departure is now permitted.
+      - step: 6
+        action: Repeat each door/ramp open condition 10 times.
+    pass_criteria:
+      - Throttle release signal absent (interlock active) whenever any door or ramp not fully closed/stowed, in 10/10 trials per condition.
+      - No vehicle motion occurs in any open-door trial.
+      - Throttle release signal present within 2 s of all doors closed and ramp stowed.
+    measurement_method: CAN bus analysis (BODY_DoorStatus.interlock_active); oscilloscope on DBW_ThrottleCommand
+    environment: Designated stop location
+    safety_precautions: Safety cones around vehicle; wheel chocks in place
+    estimated_duration_minutes: 90
+
+  - id: TC-012
+    title: GNSS-Denied Localization Accuracy
+    type: Test
+    requirement_ids: [SR-015, SUB-007]
+    objective: >
+      Verify that the navigation subsystem maintains position accuracy within
+      0.2 m RMS for 60 seconds of continuous GNSS signal outage.
+    preconditions:
+      - Vehicle traversing campus route
+      - RTK-GPS reference system recording at 10 Hz (external, separate from vehicle GNSS)
+      - GNSS signal masking device calibrated
+    procedure:
+      - step: 1
+        action: Vehicle traverses route at 15 km/h; onboard GNSS receiving nominal signal.
+      - step: 2
+        action: Activate GNSS signal mask (RF absorber over antenna) for exactly 60 seconds.
+      - step: 3
+        action: Record onboard position estimates during masked period.
+      - step: 4
+        action: Remove mask; allow GNSS to re-acquire.
+      - step: 5
+        action: Compare onboard position log to external RTK-GPS reference.
+      - step: 6
+        action: Compute RMS position error over the 60-second masked interval.
+      - step: 7
+        action: Repeat 5 runs.
+    pass_criteria:
+      - RMS position error during GNSS denial <= 0.2 m in all 5 runs.
+      - Vehicle maintains route adherence (within SR-003 lateral deviation limits) during GNSS denial.
+    measurement_method: Position error computed from synchronized onboard estimate vs. RTK-GPS reference
+    environment: Campus route with mix of open sky and building-shadowed sections
+    safety_precautions: Safety operator monitoring; remote E-STOP available
+    estimated_duration_minutes: 150
+
+  - id: TC-013
+    title: Passenger Real-Time Information Update Rate
+    type: Test
+    requirement_ids: [SR-009, SUB-013]
+    objective: >
+      Verify that vehicle position, ETA, and occupancy data are published
+      to the passenger information system at intervals not exceeding 5 seconds.
+    preconditions:
+      - Vehicle in InTransit mode on campus route
+      - OC receiving MQTT telemetry
+      - Passenger information display system connected
+    procedure:
+      - step: 1
+        action: Vehicle traverses complete route (approximately 30 minutes).
+      - step: 2
+        action: OC MQTT broker logs all received telemetry messages with timestamps.
+      - step: 3
+        action: Compute inter-message intervals for position, ETA, and occupancy fields.
+      - step: 4
+        action: Identify any intervals > 5 seconds.
+    pass_criteria:
+      - ">=99% of position update intervals <= 5 seconds."
+      - ">=99% of occupancy update intervals <= 5 seconds after an occupancy state change."
+      - "Zero intervals > 10 seconds (no extended outages)."
+    measurement_method: MQTT broker message log analysis; Python script computing inter-message intervals
+    environment: Campus route, nominal network conditions
+    safety_precautions: Standard route operation precautions
+    estimated_duration_minutes: 60
+
+  - id: TC-014
+    title: Event Log Hash Chain Integrity
+    type: Test
+    requirement_ids: [SR-020, SUB-018]
+    objective: >
+      Verify that the tamper-evident hash chain log detects any modification
+      to log records and passes verification on an unmodified log.
+    preconditions:
+      - Vehicle has completed a 30-minute operational session (log populated)
+      - Log file exported to test computer
+      - Integrity verification tool available
+    procedure:
+      - step: 1
+        action: Run integrity verification on the exported unmodified log; confirm PASS.
+      - step: 2
+        action: Modify a single byte in record 50 of the log file (using hex editor).
+      - step: 3
+        action: Re-run integrity verification; confirm FAIL reported at record 50 and all subsequent records.
+      - step: 4
+        action: Restore the original file; confirm verification returns to PASS.
+      - step: 5
+        action: Delete record 75 entirely; confirm verification detects gap.
+      - step: 6
+        action: Repeat corruption test at 10 different record positions.
+    pass_criteria:
+      - Unmodified log passes verification in 10/10 trials.
+      - Any single-byte modification causes verification failure at the modified record in 10/10 trials.
+      - Record deletion causes verification failure in all trials.
+    measurement_method: Automated integrity verification tool output
+    environment: Laboratory (test computer only; vehicle not required)
+    safety_precautions: None
+    estimated_duration_minutes: 60
+
+  - id: TC-015
+    title: Hardware Watchdog Fault Response
+    type: Test
+    requirement_ids: [SR-011, SUB-016]
+    objective: >
+      Verify that the hardware watchdog triggers emergency braking when the
+      safety monitor software task fails to assert heartbeat within 200 ms.
+    preconditions:
+      - Vehicle in InTransit mode at 15 km/h on test course
+      - Safety MCU diagnostic interface connected to test laptop
+      - Brake force measurement system active
+    procedure:
+      - step: 1
+        action: Via diagnostic interface, suspend the safety monitor heartbeat task (controlled fault injection).
+      - step: 2
+        action: Record timestamp of last heartbeat assertion.
+      - step: 3
+        action: Record timestamp of emergency brake engagement (wheel speed drop detected).
+      - step: 4
+        action: Compute elapsed time from last heartbeat to brake engagement.
+      - step: 5
+        action: Reset system; repeat 10 times.
+    pass_criteria:
+      - Emergency brake engaged within 250 ms (200 ms watchdog + 50 ms actuation) of last heartbeat in all 10 trials.
+      - Vehicle comes to complete stop.
+      - System requires authenticated OC reset to resume operation.
+    measurement_method: Safety MCU timestamp counter; wheel speed telemetry; oscilloscope on brake command line
+    environment: Controlled test course with clear stopping distance
+    safety_precautions: 50-m clear stopping zone; secondary E-STOP operator; safety barriers
+    estimated_duration_minutes: 90

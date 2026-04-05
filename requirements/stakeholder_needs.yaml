@@ -1,0 +1,166 @@
+---
+# Stakeholder Needs — Autonomous Campus Shuttle System
+# Document ID: SN-REQ-001
+# Revision: 1.0
+# Date: 2026-04-05
+
+metadata:
+  project: Autonomous Campus Shuttle System
+  document_type: Stakeholder Needs
+  revision: "1.0"
+  date: "2026-04-05"
+  author: Systems Engineering Team
+  status: Approved
+
+stakeholders:
+  - id: STK-001
+    name: University Administration
+    role: System Owner / Operator
+  - id: STK-002
+    name: Campus Passengers
+    role: End Users (students, faculty, staff)
+  - id: STK-003
+    name: Campus Facilities & Operations
+    role: Infrastructure Owner
+  - id: STK-004
+    name: University Safety Office
+    role: Safety Authority
+  - id: STK-005
+    name: IT / Connectivity Department
+    role: Network Infrastructure Owner
+  - id: STK-006
+    name: Regulatory / Compliance Body
+    role: External Regulator
+
+stakeholder_needs:
+  - id: SN-001
+    title: Safe Passenger Transport
+    text: >
+      The campus shuttle system shall transport passengers safely along designated
+      routes without collisions, injuries, or incidents attributable to autonomous
+      system failure.
+    rationale: >
+      Passenger safety is the primary concern of the university administration and
+      the campus safety office. Any incident resulting in injury would have severe
+      legal, reputational, and ethical consequences.
+    source_stakeholder: [STK-001, STK-004]
+    priority: Critical
+    category: Safety
+
+  - id: SN-002
+    title: Reliable On-Demand Service
+    text: >
+      The shuttle system shall provide reliable on-demand or scheduled service
+      between campus stops with a maximum wait time acceptable to passengers
+      during normal operating hours.
+    rationale: >
+      Passengers need predictable, timely transportation. Unreliable service
+      will result in low adoption and reversion to personal vehicles, defeating
+      the sustainability goals of the program.
+    source_stakeholder: [STK-002, STK-001]
+    priority: High
+    category: Performance
+
+  - id: SN-003
+    title: Accessibility Compliance
+    text: >
+      The shuttle system shall be accessible to passengers with physical
+      disabilities, including wheelchair users, in compliance with the Americans
+      with Disabilities Act (ADA) and applicable campus accessibility standards.
+    rationale: >
+      Federal law and university policy require equal access for all members of
+      the campus community regardless of physical ability.
+    source_stakeholder: [STK-002, STK-001]
+    priority: Critical
+    category: Compliance
+
+  - id: SN-004
+    title: Environmental Sustainability
+    text: >
+      The shuttle system shall operate using zero direct-emission propulsion,
+      consistent with the university's carbon neutrality commitments.
+    rationale: >
+      The university has a published commitment to carbon neutrality. The shuttle
+      fleet must contribute to this goal rather than increase emissions.
+    source_stakeholder: [STK-001, STK-003]
+    priority: High
+    category: Sustainability
+
+  - id: SN-005
+    title: Low Operational Cost
+    text: >
+      The shuttle system shall minimize ongoing operational expenditure compared
+      to an equivalent manned shuttle fleet over a 10-year lifecycle.
+    rationale: >
+      Budget justification for autonomous operation depends on demonstrable cost
+      savings relative to driver salaries, insurance, and maintenance.
+    source_stakeholder: [STK-001]
+    priority: Medium
+    category: Economics
+
+  - id: SN-006
+    title: Cybersecurity Protection
+    text: >
+      The shuttle system shall protect against unauthorized access, command
+      injection, and data exfiltration through all communication interfaces.
+    rationale: >
+      Autonomous vehicles with network connectivity present attack surfaces that
+      could be exploited to cause physical harm or steal passenger data.
+    source_stakeholder: [STK-004, STK-005, STK-006]
+    priority: Critical
+    category: Security
+
+  - id: SN-007
+    title: Passenger Information and Transparency
+    text: >
+      The shuttle system shall provide real-time information to passengers
+      regarding vehicle location, estimated arrival time, capacity, and
+      operational status through accessible interfaces.
+    rationale: >
+      Passengers need actionable information to plan their movements. Opacity
+      in system status reduces trust and usability.
+    source_stakeholder: [STK-002]
+    priority: High
+    category: Usability
+
+  - id: SN-008
+    title: Graceful Degradation Under Sensor Failure
+    text: >
+      The shuttle system shall continue safe operation or execute a controlled
+      safe stop when one or more sensors report degraded or failed status,
+      without requiring immediate human intervention.
+    rationale: >
+      Sensor degradation (e.g., LiDAR obscured by rain, camera lens dirty) is
+      a foreseeable operational condition. The system must not become
+      uncontrolled when individual sensors fail.
+    source_stakeholder: [STK-004, STK-001]
+    priority: Critical
+    category: Safety
+
+  - id: SN-009
+    title: Remote Monitoring and Override Capability
+    text: >
+      Operations staff shall be able to monitor all shuttle vehicles in real
+      time and issue override commands including emergency stop from a remote
+      operations center.
+    rationale: >
+      Regulatory and operational requirements mandate that a human supervisor
+      can intervene in autonomous vehicle operations without being physically
+      present on the vehicle.
+    source_stakeholder: [STK-001, STK-004, STK-006]
+    priority: Critical
+    category: Operations
+
+  - id: SN-010
+    title: Minimal Campus Infrastructure Disruption
+    text: >
+      The shuttle system shall operate within existing campus road infrastructure
+      without requiring permanent physical modifications that would disrupt
+      pedestrian or vehicle traffic patterns.
+    rationale: >
+      Campus facilities management cannot support disruptive or permanent
+      infrastructure changes to roadways, parking, or pedestrian paths as a
+      prerequisite for shuttle operation.
+    source_stakeholder: [STK-003, STK-001]
+    priority: Medium
+    category: Infrastructure

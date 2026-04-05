@@ -1,0 +1,267 @@
+name: Requirements Quality Check & Report
+
+on:
+  push:
+    branches: [main, master, develop]
+    paths:
+      - 'requirements/**'
+      - 'verification/**'
+      - 'src/**'
+      - 'tests/**'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'requirements/**'
+      - 'verification/**'
+      - 'src/**'
+      - 'tests/**'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manual trigger'
+        required: false
+        default: 'Manual run'
+
+jobs:
+  # ── Job 1: Quality Check and Report Generation ─────────────────────────────
+  requirements-check:
+    name: Parse, Quality Check & Generate Report
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify requirements directory structure
+        run: |
+          echo "=== Repository Structure ==="
+          find . -type f \( -name "*.yaml" -o -name "*.yml" -o -name "*.csv" -o -name "*.py" \) \
+            | grep -v ".git" | sort
+
+      - name: Parse requirements (syntax check)
+        working-directory: src
+        run: |
+          echo "=== Parsing Requirements ==="
+          python requirement_parser.py
+
+      - name: Run requirement quality checks
+        working-directory: src
+        run: |
+          echo "=== Quality Check ==="
+          python quality_checker.py
+        # Allow warnings but fail on errors (quality_checker.py exits 1 on errors)
+
+      - name: Build traceability matrix
+        working-directory: src
+        run: |
+          echo "=== Traceability Matrix ==="
+          python traceability_builder.py
+
+      - name: Generate HTML report
+        working-directory: src
+        run: |
+          echo "=== Generating Report ==="
+          python report_generator.py
+
+      - name: Verify output files were generated
+        run: |
+          echo "=== Checking Output Files ==="
+          test -f results/requirements_report.html && echo "HTML report: OK" || exit 1
+          test -f results/traceability_summary.json && echo "Traceability JSON: OK" || exit 1
+
+      - name: Display traceability coverage summary
+        run: |
+          echo "=== Coverage Summary ==="
+          python - <<'EOF'
+          import json
+          with open("results/traceability_summary.json") as f:
+              data = json.load(f)
+          s = data["summary"]
+          print(f"Stakeholder Needs    : {s['total_stakeholder_needs']}")
+          print(f"System Requirements  : {s['total_system_requirements']}")
+          print(f"Subsystem Req        : {s['total_subsystem_requirements']}")
+          print(f"Test Cases           : {s['total_test_cases']}")
+          print(f"SR Test Coverage     : {s['sr_test_coverage_pct']:.1f}%")
+          print(f"SUB Test Coverage    : {s['sub_test_coverage_pct']:.1f}%")
+          issues = data.get("coverage_issues", {})
+          orphaned = issues.get("orphaned_system_requirements", []) + issues.get("orphaned_subsystem_requirements", [])
+          if orphaned:
+              print(f"WARNING: Orphaned requirements: {orphaned}")
+          else:
+              print("All requirements have parent traces: OK")
+          EOF
+
+      - name: Upload HTML report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: requirements-report-${{ github.run_number }}
+          path: |
+            results/requirements_report.html
+            results/traceability_summary.json
+          retention-days: 90
+
+  # ── Job 2: pytest Suite ────────────────────────────────────────────────────
+  test-suite:
+    name: pytest Requirements Test Suite
+    runs-on: ubuntu-latest
+    needs: requirements-check
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest test suite
+        run: |
+          pytest tests/ \
+            --tb=short \
+            --verbose \
+            -p no:warnings \
+            --junitxml=test-results.xml \
+            --co -q  # First list collected tests
+          pytest tests/ \
+            --tb=short \
+            --verbose \
+            --junitxml=test-results.xml
+
+      - name: Upload pytest results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-results-${{ github.run_number }}
+          path: test-results.xml
+          retention-days: 30
+
+  # ── Job 3: Multi-Python Compatibility Check ────────────────────────────────
+  compatibility-check:
+    name: Python Compatibility (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run parser smoke test
+        working-directory: src
+        run: python requirement_parser.py
+
+      - name: Run quality check smoke test
+        working-directory: src
+        run: python quality_checker.py
+
+      - name: Run pytest
+        run: pytest tests/ --tb=short -q
+
+  # ── Job 4: Traceability Coverage Gate ─────────────────────────────────────
+  coverage-gate:
+    name: Traceability Coverage Gate
+    runs-on: ubuntu-latest
+    needs: requirements-check
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate traceability summary
+        working-directory: src
+        run: python traceability_builder.py
+
+      - name: Enforce coverage thresholds
+        run: |
+          python - <<'EOF'
+          import json, sys
+
+          with open("results/traceability_summary.json") as f:
+              data = json.load(f)
+
+          s = data["summary"]
+          issues = data.get("coverage_issues", {})
+
+          SR_COVERAGE_THRESHOLD = 70.0   # % of SRs that must have test coverage
+          SUB_COVERAGE_THRESHOLD = 50.0  # % of SUBs that must have test coverage
+          MAX_ORPHANED_CRITICAL = 0       # Zero orphaned requirements permitted
+
+          failures = []
+
+          sr_cov = s["sr_test_coverage_pct"]
+          if sr_cov < SR_COVERAGE_THRESHOLD:
+              failures.append(
+                  f"SR test coverage {sr_cov:.1f}% is below threshold {SR_COVERAGE_THRESHOLD}%"
+              )
+
+          sub_cov = s["sub_test_coverage_pct"]
+          if sub_cov < SUB_COVERAGE_THRESHOLD:
+              failures.append(
+                  f"SUB test coverage {sub_cov:.1f}% is below threshold {SUB_COVERAGE_THRESHOLD}%"
+              )
+
+          orphaned_sr = issues.get("orphaned_system_requirements", [])
+          if len(orphaned_sr) > MAX_ORPHANED_CRITICAL:
+              failures.append(
+                  f"Found {len(orphaned_sr)} orphaned system requirements: {orphaned_sr}"
+              )
+
+          orphaned_sub = issues.get("orphaned_subsystem_requirements", [])
+          if len(orphaned_sub) > MAX_ORPHANED_CRITICAL:
+              failures.append(
+                  f"Found {len(orphaned_sub)} orphaned subsystem requirements: {orphaned_sub}"
+              )
+
+          if failures:
+              print("COVERAGE GATE FAILED:")
+              for f in failures:
+                  print(f"  FAIL: {f}")
+              sys.exit(1)
+          else:
+              print(f"Coverage gate PASSED:")
+              print(f"  SR coverage  : {sr_cov:.1f}% >= {SR_COVERAGE_THRESHOLD}%")
+              print(f"  SUB coverage : {sub_cov:.1f}% >= {SUB_COVERAGE_THRESHOLD}%")
+              print(f"  Orphaned SRs : {len(orphaned_sr)} (<= {MAX_ORPHANED_CRITICAL})")
+              print(f"  Orphaned SUBs: {len(orphaned_sub)} (<= {MAX_ORPHANED_CRITICAL})")
+          EOF
